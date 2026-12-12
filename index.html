@@ -1,0 +1,2656 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RUSHERS">
+    <meta name="theme-color" content="#0F172A">
+    <title>مدیریت باشگاه بسکتبال راشرز و قهرمانان جاوید | پنل مربی مهیاد</title>
+
+    <!-- Custom RUSHERS SVG App Icon for iPhone Home Screen -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23ffffff'/%3E%3Cpath d='M185 85h68c82 0 142 54 142 128 0 68-52 120-126 126l118 108h-95L185 342V85z' fill='%23FF4D00'/%3E%3C/svg%3E">
+
+    <!-- Vazirmatn Font for Crisp Persian Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        court: {
+                            50: '#fff5f0',
+                            100: '#ffe6d8',
+                            500: '#FF4D00',
+                            600: '#e04300',
+                            700: '#b83700',
+                        },
+                        javid: {
+                            50: '#f0fdfa',
+                            500: '#0d9488',
+                            600: '#0f766e',
+                        },
+                        navy: {
+                            800: '#1E293B',
+                            900: '#0F172A',
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #F1F5F9;
+            color: #0F172A;
+            overscroll-behavior-y: none;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: calc(82px + env(safe-area-inset-bottom));
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .ios-card {
+            background: #FFFFFF;
+            border-radius: 20px;
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .bottom-nav {
+            padding-bottom: env(safe-area-inset-bottom);
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .modal-backdrop {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        .tap-scale {
+            transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1);
+        }
+        .tap-scale:active {
+            transform: scale(0.97);
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.4; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-orange-500 selection:text-white">
+
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-navy-900 text-white px-4 py-3 shadow-lg">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <!-- Dual Brand Logos (Rushers + Javid Zanjan) -->
+                <div class="flex items-center -space-x-2 space-x-reverse shrink-0">
+                    <!-- Rushers Logo Badge -->
+                    <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-md border border-slate-200 z-10" title="آکادمی بسکتبال راشرز">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <path d="M25 8h24c26 0 44 17 44 40 0 21-16 37-39 39l36 10H62L25 65V8z" fill="#FF4D00"/>
+                        </svg>
+                    </div>
+                    <!-- Javid Zanjan Logo Badge -->
+                    <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-md border border-teal-200" title="باشگاه ورزشی قهرمانان جاوید">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <circle cx="58" cy="20" r="9" fill="#FF6B00"/>
+                            <path d="M42 20c-12 8-14 22-4 32 6-10 14-14 24-12-10-4-16-12-20-20z" fill="#0E7490"/>
+                            <path d="M62 34c18 0 30 14 30 30 0 17-14 30-31 30-16 0-28-12-28-28 0-12 8-22 19-26-6 7-8 16-4 24 5 10 17 14 27 9 9-5 13-16 8-26-4-8-12-13-21-13z" fill="#FF7A00"/>
+                            <path d="M14 82c4-18 18-30 36-30-14 6-24 16-36 30z" fill="#0891B2"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-black text-sm tracking-tight text-white truncate">راشرز &amp; جاوید زنجان</h1>
+                        <span class="text-[9px] bg-orange-500/20 text-orange-300 border border-orange-500/30 px-1.5 py-0.5 rounded-full font-bold shrink-0">پنل مهیاد</span>
+                    </div>
+                    <p id="header-persian-date" class="text-[11px] text-slate-300 font-medium truncate">در حال بارگذاری تاریخ...</p>
+                </div>
+            </div>
+
+            <button onclick="openAddPlayerModal()" class="tap-scale bg-court-500 hover:bg-court-600 text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shadow-md shadow-orange-500/20 shrink-0">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>عضو جدید</span>
+            </button>
+        </div>
+
+        <!-- Club Workspace Switcher Bar (Rushers vs Javid Zanjan vs All) -->
+        <div class="max-w-lg mx-auto mt-2.5 grid grid-cols-3 gap-1.5 bg-slate-800/90 p-1 rounded-2xl border border-slate-700/80">
+            <button onclick="selectClubWorkspace('ALL')" id="club-btn-ALL" class="club-switch-btn tap-scale py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-all">
+                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                <span>همه باشگاه‌ها</span>
+            </button>
+            <button onclick="selectClubWorkspace('راشرز')" id="club-btn-RUSHERS" class="club-switch-btn tap-scale py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-all">
+                <span class="w-2.5 h-2.5 rounded-full bg-court-500 inline-block"></span>
+                <span>باشگاه راشرز</span>
+            </button>
+            <button onclick="selectClubWorkspace('جاوید زنجان')" id="club-btn-JAVID" class="club-switch-btn tap-scale py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-all">
+                <span class="w-2.5 h-2.5 rounded-full bg-teal-400 inline-block"></span>
+                <span>قهرمانان جاوید</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main id="app-content" class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+        <!-- Views will be rendered dynamically here -->
+    </main>
+
+    <!-- Bottom iOS Tab Bar Navigation (6 Tabs) -->
+    <nav class="bottom-nav fixed bottom-0 inset-x-0 z-30 border-t border-slate-200/90 shadow-lg">
+        <div class="max-w-lg mx-auto grid grid-cols-6 h-16">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+                <div class="relative">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span id="badge-alerts" class="hidden absolute -top-1.5 -right-2 bg-red-500 text-white text-[9px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center">0</span>
+                </div>
+                <span class="text-[9px] font-bold">داشبورد</span>
+            </button>
+
+            <button onclick="switchTab('attendance')" id="nav-attendance" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                <span class="text-[9px] font-bold">حضورغیاب</span>
+            </button>
+
+            <button onclick="switchTab('players')" id="nav-players" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span class="text-[9px] font-bold">بازیکنان</span>
+            </button>
+
+            <button onclick="switchTab('tuition')" id="nav-tuition" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+                <span class="text-[9px] font-bold">شهریه‌ها</span>
+            </button>
+
+            <button onclick="switchTab('events')" id="nav-events" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+                <i data-lucide="trophy" class="w-4 h-4"></i>
+                <span class="text-[9px] font-bold">مسابقات</span>
+            </button>
+
+            <button onclick="switchTab('ranking')" id="nav-ranking" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+                <i data-lucide="award" class="w-4 h-4"></i>
+                <span class="text-[9px] font-bold">رنکینگ ماه</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Dynamic Modal Container -->
+    <div id="modal-root" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div id="modal-panel" class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl animate-slide-up">
+            <!-- Modal content injected here -->
+        </div>
+    </div>
+
+    <!-- Fullscreen Image Lightbox Modal -->
+    <div id="doc-viewer-modal" class="hidden fixed inset-0 z-[60] bg-black/95 flex flex-col justify-between p-4">
+        <div class="flex items-center justify-between text-white pt-2">
+            <h3 id="doc-viewer-title" class="font-bold text-sm">مشاهده تصویر</h3>
+            <button onclick="closeDocViewer()" class="p-2 bg-white/10 rounded-full hover:bg-white/20">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div class="flex-1 flex items-center justify-center overflow-hidden my-4">
+            <img id="doc-viewer-img" src="" alt="تصویر مدرک یا فیش" class="max-w-full max-h-full object-contain rounded-xl">
+        </div>
+        <div id="doc-viewer-footer" class="pb-4 flex justify-center">
+            <button id="doc-viewer-delete-btn" class="bg-red-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>حذف این تصویر</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 inset-x-4 max-w-sm mx-auto z-[70] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div id="toast-box" class="bg-navy-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-bold border border-white/10">
+            <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span id="toast-msg">عملیات با موفقیت انجام شد</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. PERSIAN DATE & UTILITY HELPERS
+         * ============================================================================
+         */
+        const PersianDateHelper = {
+            toPersianDigits(str) {
+                if (str === null || str === undefined) return '';
+                const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+                return str.toString().replace(/\d/g, d => persianDigits[d]);
+            },
+            formatCurrency(amount) {
+                if (!amount && amount !== 0) return '۰';
+                return this.toPersianDigits(Number(amount).toLocaleString('en-US'));
+            },
+            getFullPersianDate(dateObj = new Date()) {
+                try {
+                    return new Intl.DateTimeFormat('fa-IR', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    }).format(dateObj);
+                } catch (e) {
+                    return dateObj.toLocaleDateString('fa-IR');
+                }
+            },
+            getCurrentPersianMonthYear(dateObj = new Date()) {
+                try {
+                    return new Intl.DateTimeFormat('fa-IR', {
+                        year: 'numeric',
+                        month: 'long'
+                    }).format(dateObj);
+                } catch (e) {
+                    return 'ماه جاری';
+                }
+            },
+            getCurrentPersianMonthName(dateObj = new Date()) {
+                try {
+                    return new Intl.DateTimeFormat('fa-IR', { month: 'long' }).format(dateObj);
+                } catch (e) {
+                    return 'فروردین';
+                }
+            },
+            getPersianDayNumber(dateObj = new Date()) {
+                try {
+                    const enDay = new Intl.DateTimeFormat('fa-IR-u-nu-latn', { day: 'numeric' }).format(dateObj);
+                    return parseInt(enDay, 10) || 1;
+                } catch (e) {
+                    return 1;
+                }
+            },
+            formatPersianShort(isoDateStr) {
+                if (!isoDateStr) return 'ثبت نشده';
+                try {
+                    const d = new Date(isoDateStr + 'T12:00:00');
+                    if (isNaN(d.getTime())) return isoDateStr;
+                    return new Intl.DateTimeFormat('fa-IR', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit'
+                    }).format(d);
+                } catch (e) {
+                    return isoDateStr;
+                }
+            },
+            getTodayISO() {
+                const now = new Date();
+                const offset = now.getTimezoneOffset() * 60000;
+                return new Date(now - offset).toISOString().split('T')[0];
+            },
+            shiftDateISO(isoDate, days) {
+                const d = new Date(isoDate + 'T12:00:00');
+                d.setDate(d.getDate() + days);
+                return d.toISOString().split('T')[0];
+            },
+            daysBetween(todayISO, targetISO) {
+                if (!targetISO) return null;
+                const d1 = new Date(todayISO + 'T00:00:00');
+                const d2 = new Date(targetISO + 'T00:00:00');
+                return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 2. INDEXEDDB STORAGE ENGINE (Supports High-Res Documents & Receipts)
+         * ============================================================================
+         */
+        const DB_NAME = 'RushersJavidAcademyDB_v5';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'academyState';
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function loadStateFromDB() {
+            try {
+                const db = await openDB();
+                return new Promise((resolve) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.get('main');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) {
+                const fallback = localStorage.getItem('rushers_javid_fallback_v5');
+                return fallback ? JSON.parse(fallback) : null;
+            }
+        }
+
+        async function saveStateToDB(data) {
+            try {
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.put(data, 'main');
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (e) {
+                try {
+                    localStorage.setItem('rushers_javid_fallback_v5', JSON.stringify(data));
+                } catch (err) {
+                    console.warn('Storage limit reached');
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 3. CLUB SESSIONS, 12 PERSIAN MONTHS & COACH ACCOUNTS
+         * ============================================================================
+         */
+        const SESSIONS_DATA = [
+            {
+                id: 'mon_free',
+                name: 'دوشنبه ۱۵:۰۰ تا ۱۶:۳۰ | امینی ابهری (آزاد / استعدادیابی)',
+                shortName: 'دوشنبه ۱۵:۰۰-۱۶:۳۰ (آزاد - ابهری)',
+                club: 'راشرز',
+                daysOfWeek: [1],
+                startHour: 15,
+                startMin: 0,
+                endHour: 16,
+                endMin: 30,
+                coaches: 'مربی مهیاد',
+                location: 'سالن امینی ابهری'
+            },
+            {
+                id: 'fri_free',
+                name: 'جمعه ۱۶:۳۰ تا ۱۸:۰۰ | امینی ابهری (سانس آزاد)',
+                shortName: 'جمعه ۱۶:۳۰-۱۸:۰۰ (آزاد - ابهری)',
+                club: 'راشرز',
+                daysOfWeek: [5],
+                startHour: 16,
+                startMin: 30,
+                endHour: 18,
+                endMin: 0,
+                coaches: 'مربی مهیاد',
+                location: 'سالن امینی ابهری'
+            },
+            {
+                id: 'thufri_team',
+                name: 'پنجشنبه و جمعه ۱۰:۳۰ تا ۱۲:۰۰ | سانس تیم راشرز (مربی مهیاد)',
+                shortName: 'پنجشنبه/جمعه ۱۰:۳۰-۱۲:۰۰ (تیم راشرز)',
+                club: 'راشرز',
+                daysOfWeek: [4, 5],
+                startHour: 10,
+                startMin: 30,
+                endHour: 12,
+                endMin: 0,
+                coaches: 'مربی مهیاد (تیم اصلی)',
+                location: 'سالن اصلی راشرز'
+            },
+            {
+                id: 'thufri_beginner',
+                name: 'پنجشنبه و جمعه ۱۲:۰۰ تا ۱۳:۳۰ | مبتدی (ماهان اشجری و دانیال جدیدی)',
+                shortName: 'پنجشنبه/جمعه ۱۲:۰۰-۱۳:۳۰ (مبتدی)',
+                club: 'راشرز',
+                daysOfWeek: [4, 5],
+                startHour: 12,
+                startMin: 0,
+                endHour: 13,
+                endMin: 30,
+                coaches: 'ماهان اشجری و دانیال جدیدی',
+                location: 'سالن اصلی راشرز'
+            },
+            {
+                id: 'javid_suntue',
+                name: 'یکشنبه و سه‌شنبه ۱۸:۰۰ تا ۱۹:۳۰ | باشگاه قهرمانان جاوید زنجان',
+                shortName: 'یکشنبه/سه‌شنبه ۱۸:۰۰-۱۹:۳۰ (جاوید زنجان)',
+                club: 'جاوید زنجان',
+                daysOfWeek: [0, 2],
+                startHour: 18,
+                startMin: 0,
+                endHour: 19,
+                endMin: 30,
+                coaches: 'مربی مهیاد',
+                location: 'باشگاه قهرمانان جاوید زنجان'
+            },
+            {
+                id: 'javid_thu',
+                name: 'پنجشنبه‌ها ۱۵:۰۰ تا ۱۸:۰۰ | باشگاه قهرمانان جاوید زنجان',
+                shortName: 'پنجشنبه‌ها ۱۵:۰۰-۱۸:۰۰ (جاوید زنجان)',
+                club: 'جاوید زنجان',
+                daysOfWeek: [4],
+                startHour: 15,
+                startMin: 0,
+                endHour: 18,
+                endMin: 0,
+                coaches: 'مربی مهیاد',
+                location: 'باشگاه قهرمانان جاوید زنجان'
+            }
+        ];
+
+        const AGE_GROUPS = SESSIONS_DATA.map(s => s.name);
+
+        const PERSIAN_MONTHS = [
+            'فروردین', 'اردیبهشت', 'خرداد',
+            'تیر', 'مرداد', 'شهریور',
+            'مهر', 'آبان', 'آذر',
+            'دی', 'بهمن', 'اسفند'
+        ];
+
+        const DEFAULT_ACCOUNTS = [
+            'کارت بلو مهیاد (خودم)',
+            'کارت اصلی باشگاه راشرز',
+            'کارت مربی ماهان اشجری',
+            'کارت مربی دانیال جدیدی',
+            'کارت باشگاه قهرمانان جاوید زنجان',
+            'پرداخت نقدی به مربی'
+        ];
+
+        // Updated 5 Documents + Direct Sports Insurance Date
+        const DOCUMENT_TYPES = [
+            { key: 'shenasnameh', label: 'صفحه اول شناسنامه', icon: 'book-open' },
+            { key: 'nationalCard', label: 'کارت ملی (رو و پشت)', icon: 'credit-card' },
+            { key: 'studentCert', label: 'گواهی اشتغال به تحصیل', icon: 'graduation-cap' },
+            { key: 'parentConsent', label: 'رضایت‌نامه ولی', icon: 'file-signature' },
+            { key: 'registrationForm', label: 'فرم ثبت‌نام باشگاه', icon: 'clipboard-list' }
+        ];
+
+        const POSITIONS = [
+            'گارد راس (PG)',
+            'شوتینگ گارد (SG)',
+            'مهاجم ریزنقش (SF)',
+            'فوروارد قدرتی (PF)',
+            'سنتر (C)',
+            'نامشخص / تازه‌وارد'
+        ];
+
+        // Sample Receipt SVG for demo preview
+        function generateSampleReceiptDataUrl() {
+            const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560">
+                <rect width="420" height="560" rx="24" fill="#f8fafc"/>
+                <rect x="20" y="20" width="380" height="520" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                <rect x="20" y="20" width="380" height="84" rx="18" fill="#0f172a"/>
+                <text x="210" y="58" font-family="Tahoma, sans-serif" font-size="18" font-weight="bold" fill="#ffffff" text-anchor="middle">رسید انتقال وجه بانکی</text>
+                <text x="210" y="84" font-family="Tahoma, sans-serif" font-size="12" fill="#38bdf8" text-anchor="middle">تراکنش موفق • آکادمی بسکتبال راشرز</text>
+                <circle cx="210" cy="148" r="26" fill="#dcfce7"/>
+                <path d="M198 148 l8 8 l16 -16" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="210" y="198" font-family="Tahoma, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle">۱,۵۰۰,۰۰۰ تومان</text>
+                <line x1="45" y1="220" x2="375" y2="220" stroke="#e2e8f0" stroke-dasharray="6,6"/>
+                <text x="365" y="255" font-family="Tahoma, sans-serif" font-size="13" fill="#64748b" text-anchor="end">مقصد واریز:</text>
+                <text x="55" y="255" font-family="Tahoma, sans-serif" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="start">کارت بلو مهیاد</text>
+                <text x="365" y="295" font-family="Tahoma, sans-serif" font-size="13" fill="#64748b" text-anchor="end">بابت دوره:</text>
+                <text x="55" y="295" font-family="Tahoma, sans-serif" font-size="13" font-weight="bold" fill="#ea580c" text-anchor="start">شهریه ماه جاری</text>
+                <text x="365" y="335" font-family="Tahoma, sans-serif" font-size="13" fill="#64748b" text-anchor="end">شماره پیگیری:</text>
+                <text x="55" y="335" font-family="Tahoma, sans-serif" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="start">۸۴۹۲۰۱۷۴</text>
+                <text x="365" y="375" font-family="Tahoma, sans-serif" font-size="13" fill="#64748b" text-anchor="end">شماره کارت مقصد:</text>
+                <text x="55" y="375" font-family="Tahoma, sans-serif" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="start">۶۲۱۹-۸۶۱۹-****-۴۸۱۲</text>
+                <rect x="45" y="425" width="330" height="75" rx="12" fill="#f1f5f9"/>
+                <text x="210" y="458" font-family="Tahoma, sans-serif" font-size="12" fill="#475569" text-anchor="middle">فیش نمونه ثبت شده در سیستم</text>
+                <text x="210" y="480" font-family="Tahoma, sans-serif" font-size="11" fill="#94a3b8" text-anchor="middle">RUSHERS BASKETBALL ACADEMY</text>
+            </svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        function createSamplePlayers() {
+            const today = PersianDateHelper.getTodayISO();
+            const curMonth = PersianDateHelper.getCurrentPersianMonthName();
+            const sampleReceipt = generateSampleReceiptDataUrl();
+            return [
+                {
+                    id: 'p_101',
+                    fullName: 'آرتین محمدی',
+                    phone: '09123456789',
+                    parentName: 'آقای رضا محمدی',
+                    parentPhone: '09121112233',
+                    parentJob: 'مهندس عمران',
+                    address: 'زنجان، شهرک کارمندان، فاز ۲، خیابان سوم',
+                    medicalHistory: 'ندارد - سلامت کامل',
+                    group: AGE_GROUPS[2],
+                    position: 'گارد راس (PG)',
+                    monthlyFee: 1500000,
+                    tuitionPaid: true,
+                    lastPaymentDate: today,
+                    insuranceExpiry: PersianDateHelper.shiftDateISO(today, 140),
+                    coachRating: 5,
+                    notes: 'بازیکن اصلی تیم راشرز - نظم و اخلاق عالی',
+                    documents: {},
+                    paymentHistory: [
+                        {
+                            id: 'pay_demo_artin',
+                            date: today,
+                            amount: 1500000,
+                            months: [curMonth],
+                            account: 'کارت بلو مهیاد (خودم)',
+                            note: 'واریز به کارت بلو مهیاد',
+                            receiptImage: sampleReceipt
+                        }
+                    ]
+                },
+                {
+                    id: 'p_102',
+                    fullName: 'کیانوش کریمی',
+                    phone: '09359876543',
+                    parentName: 'خانم سارا احمدی',
+                    parentPhone: '09124445566',
+                    parentJob: 'کارمند بانک',
+                    address: 'زنجان، خیابان سعدی وسط، کوچه بهار',
+                    medicalHistory: 'سابقه پیچ‌خوردگی مچ پای راست (بهبود یافته)',
+                    group: AGE_GROUPS[4],
+                    position: 'فوروارد قدرتی (PF)',
+                    monthlyFee: 1500000,
+                    tuitionPaid: false,
+                    lastPaymentDate: null,
+                    insuranceExpiry: PersianDateHelper.shiftDateISO(today, 9),
+                    coachRating: 4,
+                    notes: 'بازیکن باشگاه قهرمانان جاوید زنجان - یادآوری شهریه و تمدید بیمه',
+                    documents: {},
+                    paymentHistory: []
+                },
+                {
+                    id: 'p_103',
+                    fullName: 'پارسا رضایی',
+                    phone: '09192223344',
+                    parentName: 'آقای بهرام رضایی',
+                    parentPhone: '09127778899',
+                    parentJob: 'آزاد / بازاری',
+                    address: 'زنجان، گلشهر کاظمیه، فاز ۱',
+                    medicalHistory: 'ندارد',
+                    group: AGE_GROUPS[3],
+                    position: 'شوتینگ گارد (SG)',
+                    monthlyFee: 1300000,
+                    tuitionPaid: true,
+                    lastPaymentDate: today,
+                    insuranceExpiry: PersianDateHelper.shiftDateISO(today, 95),
+                    coachRating: 5,
+                    notes: 'سانس مبتدی - اشتباهی به کارت ماهان اشجری واریز کرده بود که ثبت شد',
+                    documents: {},
+                    paymentHistory: [
+                        {
+                            id: 'pay_demo_parsa',
+                            date: today,
+                            amount: 1300000,
+                            months: [curMonth],
+                            account: 'کارت مربی ماهان اشجری',
+                            note: 'واریز به کارت مربی ماهان اشجری',
+                            receiptImage: null
+                        }
+                    ]
+                },
+                {
+                    id: 'p_104',
+                    fullName: 'امیرعلی حسینی',
+                    phone: '09105556677',
+                    parentName: 'آقای مجید حسینی',
+                    parentPhone: '09129990011',
+                    parentJob: 'فرهنگی / دبیر',
+                    address: 'ابهر، بلوار طالقانی، کوچه گلستان',
+                    medicalHistory: 'آسم خفیف ورزشی (همراه داشتن اسپری هنگام تمرین)',
+                    group: AGE_GROUPS[0],
+                    position: 'نامشخص / تازه‌وارد',
+                    monthlyFee: 1300000,
+                    tuitionPaid: false,
+                    lastPaymentDate: null,
+                    insuranceExpiry: PersianDateHelper.shiftDateISO(today, -5),
+                    coachRating: 3,
+                    notes: 'سانس دوشنبه سالن امینی ابهری - ۳ جلسه متوالی غیبت داشته است',
+                    documents: {},
+                    paymentHistory: []
+                },
+                {
+                    id: 'p_105',
+                    fullName: 'سبحان نوری',
+                    phone: '09141234567',
+                    parentName: 'آقای حمید نوری',
+                    parentPhone: '09147654321',
+                    parentJob: 'پزشک',
+                    address: 'زنجان، اعتمادیه، خیابان معلم',
+                    medicalHistory: 'ندارد',
+                    group: AGE_GROUPS[5],
+                    position: 'سنتر (C)',
+                    monthlyFee: 1500000,
+                    tuitionPaid: true,
+                    lastPaymentDate: today,
+                    insuranceExpiry: PersianDateHelper.shiftDateISO(today, 180),
+                    coachRating: 5,
+                    notes: 'سانس پنجشنبه باشگاه قهرمانان جاوید زنجان',
+                    documents: {},
+                    paymentHistory: [
+                        {
+                            id: 'pay_demo_sobhan',
+                            date: today,
+                            amount: 1500000,
+                            months: [curMonth],
+                            account: 'کارت باشگاه قهرمانان جاوید زنجان',
+                            note: 'تسویه کامل شهریه ماه جاری',
+                            receiptImage: null
+                        }
+                    ]
+                }
+            ];
+        }
+
+        function createSampleEvents() {
+            const today = PersianDateHelper.getTodayISO();
+            return [
+                {
+                    id: 'evt_demo_1',
+                    title: 'مسابقه تدارکاتی + کرایه مینی‌بوس',
+                    date: PersianDateHelper.shiftDateISO(today, 4),
+                    feePerPlayer: 350000,
+                    cardNumber: '۶۲۱۹-۸۶۱۹-****-۴۸۱۲ (کارت بلو مهیاد)',
+                    participants: {
+                        'p_101': { paid: true, amount: 350000, account: 'کارت بلو مهیاد (خودم)', date: today, receiptImage: null },
+                        'p_102': { paid: false, amount: 350000, account: '', date: null, receiptImage: null },
+                        'p_105': { paid: true, amount: 350000, account: 'کارت باشگاه قهرمانان جاوید زنجان', date: today, receiptImage: null }
+                    }
+                }
+            ];
+        }
+
+        const DEFAULT_MESSAGE_TEMPLATES = [
+            {
+                id: 'tpl_1',
+                title: 'یادآور ساعت تمرین امروز',
+                text: 'سلام وقت بخیر 🏀\nیادآوری می‌شود تمرین امروز طبق برنامه رأس ساعت مقرر برگزار می‌گردد. لطفاً ۱۵ دقیقه زودتر با لباس فرم و بطری آب در سالن حضور داشته باشید. — مربی مهیاد'
+            },
+            {
+                id: 'tpl_2',
+                title: 'اطلاعیه مسابقه فردا',
+                text: 'سلام وقت بخیر خانواده محترم 🏀\nفردا مسابقه تدارکاتی تیم برگزار می‌شود. حضور تمامی بازیکنان با لباس یکدست باشگاه، کارت بیمه ورزشی و کفش مناسب الزامی است. — مربی مهیاد'
+            },
+            {
+                id: 'tpl_3',
+                title: 'اطلاعیه اردو و اعزام تیم',
+                text: 'سلام وقت بخیر 🚌🏀\nاردوی تمرینی و مسابقه خارج از سالن در پیش است. لطفاً جهت هماهنگی سرویس رفت‌وآمد و تایید حضور فرزندتان تا امشب اطلاع دهید. — مربی مهیاد'
+            },
+            {
+                id: 'tpl_4',
+                title: 'تغییر ساعت / کنسلی سانس',
+                text: 'سلام وقت بخیر 📢\nبه اطلاع می‌رساند سانس تمرینی امروز به دلیل هماهنگی سالن با تغییر ساعت برگزار می‌گردد. زمان دقیق در گروه اعلام شد. — مربی مهیاد'
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 4. APPLICATION STATE & INITIALIZATION
+         * ============================================================================
+         */
+        let state = {
+            players: [],
+            attendance: {},
+            events: [],
+            expenses: [],
+            coachSettlements: {
+                'ماهان اشجری': {
+                    accountKey: 'کارت مربی ماهان اشجری',
+                    sessionFilter: 'مبتدی',
+                    commissionPercent: 30,
+                    fixedBase: 0,
+                    attendedSessions: 8,
+                    totalSessions: 8,
+                    behaviorScore: 100,
+                    previousDebt: 0
+                },
+                'دانیال جدیدی': {
+                    accountKey: 'کارت مربی دانیال جدیدی',
+                    sessionFilter: 'مبتدی',
+                    commissionPercent: 30,
+                    fixedBase: 0,
+                    attendedSessions: 8,
+                    totalSessions: 8,
+                    behaviorScore: 100,
+                    previousDebt: 0
+                }
+            },
+            accounts: [...DEFAULT_ACCOUNTS],
+            messageTemplates: [...DEFAULT_MESSAGE_TEMPLATES],
+            settings: {
+                clubName: 'باشگاه بسکتبال راشرز و قهرمانان جاوید',
+                coachName: 'مربی مهیاد',
+                defaultFee: 1500000,
+                currentMonthLabel: PersianDateHelper.getCurrentPersianMonthYear(),
+                reminderDayOfMonth: 5
+            },
+            ui: {
+                activeTab: 'dashboard',
+                selectedClub: 'ALL',
+                attendanceDate: PersianDateHelper.getTodayISO(),
+                attendanceGroupFilter: 'ALL',
+                playerSearch: '',
+                playerGroupFilter: 'ALL',
+                tuitionFilter: 'ALL',
+                rankingGroupFilter: 'ALL'
+            }
+        };
+
+        function getPlayerClub(player) {
+            if (!player || !player.group) return 'راشرز';
+            return player.group.includes('جاوید زنجان') ? 'جاوید زنجان' : 'راشرز';
+        }
+
+        function getScopedPlayers() {
+            const club = state.ui.selectedClub || 'ALL';
+            if (club === 'ALL') return state.players;
+            return state.players.filter(p => getPlayerClub(p) === club);
+        }
+
+        function getScopedSessions() {
+            const club = state.ui.selectedClub || 'ALL';
+            if (club === 'ALL') return SESSIONS_DATA;
+            return SESSIONS_DATA.filter(s => s.club === club);
+        }
+
+        function selectClubWorkspace(club) {
+            state.ui.selectedClub = club;
+            state.ui.attendanceGroupFilter = 'ALL';
+            state.ui.playerGroupFilter = 'ALL';
+            state.ui.rankingGroupFilter = 'ALL';
+            updateClubSwitcherUI();
+            renderApp();
+            const label = club === 'ALL' ? 'نمای کلی هر دو باشگاه' : (club === 'راشرز' ? 'پنل اختصاصی باشگاه راشرز' : 'پنل اختصاصی باشگاه قهرمانان جاوید زنجان');
+            showToast(label);
+        }
+
+        function updateClubSwitcherUI() {
+            const club = state.ui.selectedClub || 'ALL';
+            const btnAll = document.getElementById('club-btn-ALL');
+            const btnRushers = document.getElementById('club-btn-RUSHERS');
+            const btnJavid = document.getElementById('club-btn-JAVID');
+            if (!btnAll || !btnRushers || !btnJavid) return;
+
+            const baseClass = 'club-switch-btn tap-scale py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-all ';
+            btnAll.className = baseClass + (club === 'ALL' ? 'bg-white text-navy-900 shadow-sm' : 'text-slate-300 hover:text-white');
+            btnRushers.className = baseClass + (club === 'راشرز' ? 'bg-court-500 text-white shadow-sm' : 'text-slate-300 hover:text-white');
+            btnJavid.className = baseClass + (club === 'جاوید زنجان' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-300 hover:text-white');
+        }
+
+        let notifiedSessionKeys = new Set();
+
+        async function initApp() {
+            document.getElementById('header-persian-date').textContent = PersianDateHelper.getFullPersianDate();
+            const saved = await loadStateFromDB();
+            if (saved) {
+                state = {
+                    ...state,
+                    ...saved,
+                    coachSettlements: { ...state.coachSettlements, ...(saved.coachSettlements || {}) },
+                    settings: { ...state.settings, ...(saved.settings || {}) },
+                    ui: { ...state.ui, ...(saved.ui || {}) }
+                };
+                if (!state.accounts || state.accounts.length === 0) state.accounts = [...DEFAULT_ACCOUNTS];
+                if (!state.messageTemplates || state.messageTemplates.length === 0) state.messageTemplates = [...DEFAULT_MESSAGE_TEMPLATES];
+                if (!state.events) state.events = [];
+                if (!state.expenses) state.expenses = [];
+            }
+
+            // Seed initial demo data if completely empty
+            if (state.players.length === 0 && !saved) {
+                state.players = createSamplePlayers();
+                state.events = createSampleEvents();
+                const today = PersianDateHelper.getTodayISO();
+                const d1 = PersianDateHelper.shiftDateISO(today, -3);
+                const d2 = PersianDateHelper.shiftDateISO(today, -7);
+                const d3 = PersianDateHelper.shiftDateISO(today, -10);
+                state.attendance[today] = {
+                    'p_101': 'present',
+                    'p_102': 'late',
+                    'p_103': 'present',
+                    'p_104': 'absent',
+                    'p_105': 'present'
+                };
+                state.attendance[d1] = { 'p_104': 'absent', 'p_101': 'present' };
+                state.attendance[d2] = { 'p_104': 'absent', 'p_101': 'present' };
+                state.attendance[d3] = { 'p_104': 'absent', 'p_101': 'present' };
+                await persistState();
+            }
+
+            updateClubSwitcherUI();
+            renderApp();
+            startSmartSessionNotifier();
+        }
+
+        async function persistState() {
+            await saveStateToDB({
+                players: state.players,
+                attendance: state.attendance,
+                events: state.events,
+                expenses: state.expenses,
+                coachSettlements: state.coachSettlements,
+                accounts: state.accounts,
+                messageTemplates: state.messageTemplates,
+                settings: state.settings
+            });
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = msg;
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
+                iconEl.className = `w-4 h-4 shrink-0 ${isError ? 'text-red-400' : 'text-emerald-400'}`;
+                lucide.createIcons();
+            }
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
+
+        /**
+         * ============================================================================
+         * 5. SMART ANALYTICS (CONSECUTIVE ABSENCES, INSURANCE, RANKING, CALENDAR)
+         * ============================================================================
+         */
+        function getInsuranceStatus(expiryISO) {
+            if (!expiryISO) return { status: 'missing', label: 'بدون تاریخ بیمه', badgeClass: 'bg-slate-100 text-slate-600', daysLeft: null };
+            const today = PersianDateHelper.getTodayISO();
+            const days = PersianDateHelper.daysBetween(today, expiryISO);
+            if (days < 0) {
+                return { status: 'expired', label: `منقضی (${PersianDateHelper.toPersianDigits(Math.abs(days))} روز پیش)`, badgeClass: 'bg-red-100 text-red-700', daysLeft: days };
+            }
+            if (days <= 15) {
+                return { status: 'warning', label: `${PersianDateHelper.toPersianDigits(days)} روز مانده`, badgeClass: 'bg-amber-100 text-amber-700', daysLeft: days };
+            }
+            return { status: 'valid', label: `معتبر (${PersianDateHelper.toPersianDigits(days)} روز)`, badgeClass: 'bg-emerald-100 text-emerald-700', daysLeft: days };
+        }
+
+        function getConsecutiveAbsences(playerId) {
+            const dates = Object.keys(state.attendance).sort().reverse();
+            let streak = 0;
+            for (const d of dates) {
+                const record = state.attendance[d] ? state.attendance[d][playerId] : null;
+                if (!record) continue;
+                if (record === 'absent') {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        function getPlayerAttendanceStats(playerId) {
+            let present = 0, late = 0, absent = 0;
+            Object.values(state.attendance).forEach(dayMap => {
+                const st = dayMap[playerId];
+                if (st === 'present') present++;
+                else if (st === 'late') late++;
+                else if (st === 'absent') absent++;
+            });
+            const total = present + late + absent;
+            const rate = total > 0 ? Math.round(((present + late * 0.7) / total) * 100) : 100;
+            return { present, late, absent, total, rate };
+        }
+
+        function calculatePlayerMonthlyRankScore(player) {
+            const financialScore = player.tuitionPaid ? 40 : 10;
+            const att = getPlayerAttendanceStats(player.id);
+            const attendanceScore = Math.round((att.rate / 100) * 40);
+            const rating = player.coachRating || 4;
+            const behaviorScore = Math.round((rating / 5) * 20);
+            return {
+                total: financialScore + attendanceScore + behaviorScore,
+                financialScore,
+                attendanceScore,
+                behaviorScore,
+                att
+            };
+        }
+
+        function getTodaySessions() {
+            const dow = new Date().getDay();
+            return getScopedSessions().filter(s => s.daysOfWeek.includes(dow));
+        }
+
+        function startSmartSessionNotifier() {
+            const checkAndNotify = () => {
+                if (!('Notification' in window) || Notification.permission !== 'granted') return;
+                const now = new Date();
+                const todayISO = PersianDateHelper.getTodayISO();
+                const todaySessions = getTodaySessions();
+                todaySessions.forEach(sess => {
+                    const sessionMins = sess.startHour * 60 + sess.startMin;
+                    const nowMins = now.getHours() * 60 + now.getMinutes();
+                    const diff = sessionMins - nowMins;
+                    const key = `${todayISO}_${sess.id}`;
+                    if (diff > 0 && diff <= 60 && !notifiedSessionKeys.has(key)) {
+                        notifiedSessionKeys.add(key);
+                        const debtors = state.players.filter(p => p.group === sess.name && !p.tuitionPaid);
+                        const debtorNames = debtors.length > 0 ? `بدهکاران: ${debtors.map(d => d.fullName).join('، ')}` : 'همه بازیکنان تسویه هستند';
+                        new Notification(`یادآور تمرین امروز: ${sess.shortName}`, {
+                            body: `${PersianDateHelper.toPersianDigits(diff)} دقیقه تا شروع سانس. ${debtorNames}`
+                        });
+                    }
+                });
+            };
+            checkAndNotify();
+            clearInterval(window._sessionNotifyInterval);
+            window._sessionNotifyInterval = setInterval(checkAndNotify, 60000);
+        }
+
+        function requestBrowserNotifications() {
+            if (!('Notification' in window)) {
+                showToast('مرورگر شما از نوتیفیکیشن پشتیبانی نمی‌کند. از دکمه آلارم آیفون استفاده کنید.', true);
+                return;
+            }
+            Notification.requestPermission().then(perm => {
+                if (perm === 'granted') {
+                    sendTestSessionNotification();
+                    startSmartSessionNotifier();
+                } else {
+                    showToast('دسترسی نوتیفیکیشن تایید نشد.', true);
+                }
+            });
+        }
+
+        function sendTestSessionNotification() {
+            const debtors = getScopedPlayers().filter(p => !p.tuitionPaid);
+            const body = debtors.length > 0
+                ? `یادآور فعال شد! ${PersianDateHelper.toPersianDigits(debtors.length)} بازیکن بدهکار شهریه دارید: ${debtors.slice(0, 3).map(d => d.fullName).join('، ')}`
+                : 'یادآور فعال شد! تمام بازیکنان شهریه خود را تسویه کرده‌اند.';
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('یادآور هوشمند باشگاه راشرز و جاوید', { body });
+            }
+            showToast('نوتیفیکیشن یادآور تمرین و بدهکاران فعال شد');
+        }
+
+        function downloadIphoneCalendarAlarms() {
+            const rruleDays = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+            const pad = n => String(n).padStart(2, '0');
+            const now = new Date();
+            let ics = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Rushers & Javid Basketball Academy//Coach Mahyad//FA',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH'
+            ];
+
+            getScopedSessions().forEach(sess => {
+                sess.daysOfWeek.forEach(dow => {
+                    const target = new Date(now);
+                    const diffDays = (dow - now.getDay() + 7) % 7;
+                    target.setDate(now.getDate() + diffDays);
+                    const y = target.getFullYear();
+                    const m = pad(target.getMonth() + 1);
+                    const d = pad(target.getDate());
+                    const dtStart = `${y}${m}${d}T${pad(sess.startHour)}${pad(sess.startMin)}00`;
+                    const dtEnd = `${y}${m}${d}T${pad(sess.endHour)}${pad(sess.endMin)}00`;
+                    const byDay = rruleDays[dow];
+
+                    ics.push(
+                        'BEGIN:VEVENT',
+                        `UID:${sess.id}-${dow}@rushersjavid.club`,
+                        `DTSTAMP:${y}${m}${d}T080000Z`,
+                        `DTSTART:${dtStart}`,
+                        `DTEND:${dtEnd}`,
+                        `RRULE:FREQ=WEEKLY;BYDAY=${byDay}`,
+                        `SUMMARY:🏀 تمرین ${sess.shortName}`,
+                        `LOCATION:${sess.location}`,
+                        `DESCRIPTION:یادآور تمرین باشگاه (${sess.coaches}) - بررسی لیست حضور و غیاب و بدهکاران شهریه`,
+                        'BEGIN:VALARM',
+                        'TRIGGER:-PT45M',
+                        'ACTION:DISPLAY',
+                        `DESCRIPTION:۴۵ دقیقه تا شروع تمرین ${sess.shortName}`,
+                        'END:VALARM',
+                        'END:VEVENT'
+                    );
+                });
+            });
+
+            ics.push('END:VCALENDAR');
+            const blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'rushers-javid-alarms.ics';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('فایل آلارم هفتگی تقویم آیفون دانلود شد');
+        }
+
+        function copyTextToClipboard(text, successMsg = 'متن در حافظه کپی شد') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (e) {
+                showToast('خطا در کپی کردن متن', true);
+            }
+            document.body.removeChild(ta);
+        }
+
+        function sendSmsToParent(phone, bodyText) {
+            if (!phone) {
+                showToast('شماره تماس ولی ثبت نشده است', true);
+                return;
+            }
+            const cleanPhone = phone.replace(/\s+/g, '');
+            const sep = /iPad|iPhone|iPod/.test(navigator.userAgent) ? '&' : '?';
+            window.location.href = `sms:${cleanPhone}${sep}body=${encodeURIComponent(bodyText)}`;
+        }
+
+        function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 6. MAIN RENDERER & NAVIGATION
+         * ============================================================================
+         */
+        function switchTab(tabName) {
+            state.ui.activeTab = tabName;
+            renderApp();
+        }
+
+        function renderApp() {
+            const scopedPlayers = getScopedPlayers();
+            const debtors = scopedPlayers.filter(p => !p.tuitionPaid);
+            const consecutiveAbsentees = scopedPlayers.filter(p => getConsecutiveAbsences(p.id) >= 3);
+            const alertCount = debtors.length + consecutiveAbsentees.length;
+
+            const badge = document.getElementById('badge-alerts');
+            if (badge) {
+                if (alertCount > 0) {
+                    badge.textContent = PersianDateHelper.toPersianDigits(alertCount);
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-court-500');
+                btn.classList.add('text-slate-400');
+            });
+            const activeNav = document.getElementById(`nav-${state.ui.activeTab}`);
+            if (activeNav) {
+                activeNav.classList.remove('text-slate-400');
+                activeNav.classList.add('text-court-500');
+            }
+
+            const container = document.getElementById('app-content');
+            if (!container) return;
+
+            switch (state.ui.activeTab) {
+                case 'dashboard':
+                    container.innerHTML = renderDashboardView();
+                    break;
+                case 'attendance':
+                    container.innerHTML = renderAttendanceView();
+                    break;
+                case 'players':
+                    container.innerHTML = renderPlayersView();
+                    break;
+                case 'tuition':
+                    container.innerHTML = renderTuitionView();
+                    break;
+                case 'events':
+                    container.innerHTML = renderEventsView();
+                    break;
+                case 'ranking':
+                    container.innerHTML = renderRankingView();
+                    break;
+                default:
+                    container.innerHTML = renderDashboardView();
+            }
+            lucide.createIcons();
+        }
+
+        /**
+         * ============================================================================
+         * 7. DASHBOARD VIEW
+         * ============================================================================
+         */
+        function renderDashboardView() {
+            const players = getScopedPlayers();
+            const paidPlayers = players.filter(p => p.tuitionPaid);
+            const debtors = players.filter(p => !p.tuitionPaid);
+            const totalCollected = paidPlayers.reduce((sum, p) => sum + (Number(p.monthlyFee) || 0), 0);
+            const totalRemaining = debtors.reduce((sum, p) => sum + (Number(p.monthlyFee) || 0), 0);
+
+            const insWarnings = players.filter(p => {
+                const st = getInsuranceStatus(p.insuranceExpiry).status;
+                return st === 'expired' || st === 'warning';
+            });
+
+            const absentStreaks = players
+                .map(p => ({ player: p, streak: getConsecutiveAbsences(p.id) }))
+                .filter(x => x.streak >= 3);
+
+            const todaySessions = getTodaySessions();
+            const clubBadgeText = state.ui.selectedClub === 'ALL'
+                ? 'نمای جامع هر دو باشگاه'
+                : (state.ui.selectedClub === 'راشرز' ? 'باشگاه بسکتبال راشرز' : 'باشگاه قهرمانان جاوید زنجان');
+
+            return `
+                <!-- Active Club Banner & Quick Alarm Buttons -->
+                <div class="ios-card p-4 bg-gradient-to-l from-navy-900 to-slate-800 text-white">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div>
+                            <span class="text-[10px] font-bold text-orange-400 bg-orange-500/15 px-2 py-0.5 rounded-full">${clubBadgeText}</span>
+                            <h2 class="font-black text-base mt-1">خلاصه وضعیت ${state.settings.currentMonthLabel}</h2>
+                        </div>
+                        <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200" title="تنظیمات و پشتیبان‌گیری">
+                            <i data-lucide="settings" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="downloadIphoneCalendarAlarms()" class="tap-scale bg-white/10 hover:bg-white/15 border border-white/15 py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5">
+                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-orange-400"></i>
+                            <span>آلارم تقویم آیفون</span>
+                        </button>
+                        <button onclick="requestBrowserNotifications()" class="tap-scale bg-court-500 hover:bg-court-600 py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5">
+                            <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+                            <span>یادآور قبل تمرین</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Today's Training Sessions & Pre-Session Debtor Alert -->
+                <div class="ios-card p-4 border-r-4 border-r-court-500">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-extrabold text-sm text-navy-900 flex items-center gap-1.5">
+                            <i data-lucide="clock" class="w-4 h-4 text-court-500"></i>
+                            <span>سانس‌های تمرینی امروز</span>
+                        </h3>
+                        <button onclick="switchTab('attendance')" class="text-[11px] font-bold text-court-500">ثبت حضورغیاب ←</button>
+                    </div>
+                    ${todaySessions.length > 0 ? todaySessions.map(sess => {
+                        const sessDebtors = state.players.filter(p => p.group === sess.name && !p.tuitionPaid);
+                        return `
+                            <div class="bg-slate-50 rounded-2xl p-3 mt-2 border border-slate-200/70">
+                                <div class="font-bold text-xs text-navy-900">${sess.name}</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">${sess.coaches} • ${sess.location}</div>
+                                <div class="mt-2 pt-2 border-t border-slate-200/80 text-[11px]">
+                                    ${sessDebtors.length > 0
+                                        ? `<span class="text-red-600 font-bold">⚠️ بدهکاران این سانس (${PersianDateHelper.toPersianDigits(sessDebtors.length)} نفر):</span> <span class="text-slate-700 font-semibold">${sessDebtors.map(d => d.fullName).join('، ')}</span>`
+                                        : `<span class="text-emerald-600 font-bold">✅ همه بازیکنان این سانس شهریه را تسویه کرده‌اند</span>`
+                                    }
+                                </div>
+                            </div>
+                        `;
+                    }).join('') : `
+                        <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">امروز طبق برنامه هفتگی سانس تمرینی ثبت نشده است. برای مشاهده یا ثبت تمرین، وارد تب حضور و غیاب شوید.</p>
+                    `}
+                </div>
+
+                <!-- 4 KPI Stat Cards -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div onclick="switchTab('players')" class="ios-card p-3.5 tap-scale cursor-pointer">
+                        <div class="flex items-center justify-between text-slate-400 mb-1">
+                            <span class="text-[11px] font-bold">کل بازیکنان فعال</span>
+                            <i data-lucide="users" class="w-4 h-4 text-blue-500"></i>
+                        </div>
+                        <div class="text-xl font-black text-navy-900">${PersianDateHelper.toPersianDigits(players.length)} <span class="text-xs font-medium text-slate-400">نفر</span></div>
+                    </div>
+
+                    <div onclick="switchTab('tuition')" class="ios-card p-3.5 tap-scale cursor-pointer">
+                        <div class="flex items-center justify-between text-slate-400 mb-1">
+                            <span class="text-[11px] font-bold">دریافتی این ماه</span>
+                            <i data-lucide="wallet" class="w-4 h-4 text-emerald-500"></i>
+                        </div>
+                        <div class="text-base font-black text-emerald-600">${PersianDateHelper.formatCurrency(totalCollected)} <span class="text-[10px] font-medium">تومان</span></div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${PersianDateHelper.toPersianDigits(paidPlayers.length)} نفر تسویه</div>
+                    </div>
+
+                    <div onclick="switchTab('tuition')" class="ios-card p-3.5 tap-scale cursor-pointer">
+                        <div class="flex items-center justify-between text-slate-400 mb-1">
+                            <span class="text-[11px] font-bold">بدهی باقیمانده</span>
+                            <i data-lucide="alert-circle" class="w-4 h-4 text-red-500"></i>
+                        </div>
+                        <div class="text-base font-black text-red-600">${PersianDateHelper.formatCurrency(totalRemaining)} <span class="text-[10px] font-medium">تومان</span></div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${PersianDateHelper.toPersianDigits(debtors.length)} نفر بدهکار</div>
+                    </div>
+
+                    <div onclick="switchTab('players')" class="ios-card p-3.5 tap-scale cursor-pointer">
+                        <div class="flex items-center justify-between text-slate-400 mb-1">
+                            <span class="text-[11px] font-bold">هشدار بیمه ورزشی</span>
+                            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i>
+                        </div>
+                        <div class="text-xl font-black text-amber-600">${PersianDateHelper.toPersianDigits(insWarnings.length)} <span class="text-xs font-medium text-slate-400">نفر</span></div>
+                    </div>
+                </div>
+
+                <!-- Consecutive Absence Alert (3+ sessions) -->
+                ${absentStreaks.length > 0 ? `
+                <div class="ios-card p-4 border border-red-200 bg-red-50/60">
+                    <h3 class="font-extrabold text-sm text-red-800 flex items-center gap-1.5 mb-2.5">
+                        <i data-lucide="user-x" class="w-4 h-4 text-red-600"></i>
+                        <span>هشدار ۳ جلسه غیبت متوالی (${PersianDateHelper.toPersianDigits(absentStreaks.length)} نفر)</span>
+                    </h3>
+                    <div class="space-y-2">
+                        ${absentStreaks.map(({ player, streak }) => {
+                            const followUpText = `سلام خانواده محترم ${player.fullName} 🏀\nفرزند شما ${PersianDateHelper.toPersianDigits(streak)} جلسه متوالی در تمرینات حضور نداشته است. لطفاً وضعیت حضور ایشان را به مربی مهیاد اطلاع دهید.`;
+                            return `
+                                <div class="bg-white p-3 rounded-2xl border border-red-100 flex items-center justify-between gap-2">
+                                    <div onclick="openPlayerProfile('${player.id}')" class="cursor-pointer">
+                                        <div class="font-bold text-xs text-navy-900">${player.fullName}</div>
+                                        <div class="text-[10px] text-red-600 font-bold mt-0.5">${PersianDateHelper.toPersianDigits(streak)} جلسه غیبت پشت سر هم</div>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <a href="tel:${player.parentPhone || player.phone}" class="p-2 rounded-xl bg-slate-100 text-navy-900" title="تماس با ولی">
+                                            <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                                        </a>
+                                        <button onclick="sendSmsToParent('${player.parentPhone || player.phone}', \`${followUpText}\`)" class="px-2.5 py-1.5 rounded-xl bg-red-600 text-white text-[10px] font-bold">
+                                            پیامک پیگیری
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                ` : ''}
+
+                <!-- Tuition Debtors Quick Action List -->
+                <div class="ios-card p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-extrabold text-sm text-navy-900 flex items-center gap-1.5">
+                            <i data-lucide="receipt" class="w-4 h-4 text-red-500"></i>
+                            <span>بدهکاران شهریه (${PersianDateHelper.toPersianDigits(debtors.length)} نفر)</span>
+                        </h3>
+                        <button onclick="switchTab('tuition')" class="text-[11px] font-bold text-court-500">مدیریت مالی ←</button>
+                    </div>
+                    ${debtors.length === 0 ? `
+                        <div class="text-center py-4 text-xs text-emerald-600 font-bold bg-emerald-50 rounded-2xl">
+                            🎉 عالیه! هیچ بازیکن بدهکاری وجود ندارد.
+                        </div>
+                    ` : `
+                        <div class="space-y-2.5">
+                            ${debtors.map(p => {
+                                const smsMsg = `سلام خانواده محترم ${p.fullName} 🏀\nیادآوری می‌شود شهریه دوره ${state.settings.currentMonthLabel} به مبلغ ${PersianDateHelper.formatCurrency(p.monthlyFee)} تومان هنوز تسویه نشده است. لطفاً نسبت به واریز آن اقدام فرمایید. — مربی مهیاد`;
+                                return `
+                                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                                        <div onclick="openPlayerProfile('${p.id}')" class="min-w-0 cursor-pointer">
+                                            <div class="font-bold text-xs text-navy-900 truncate">${p.fullName}</div>
+                                            <div class="text-[10px] text-red-600 font-bold mt-0.5">بدهی: ${PersianDateHelper.formatCurrency(p.monthlyFee)} تومان</div>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <button onclick="sendSmsToParent('${p.parentPhone || p.phone}', \`${smsMsg}\`)" class="tap-scale px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-[10px] font-bold flex items-center gap-1">
+                                                <i data-lucide="message-square" class="w-3 h-3"></i>
+                                                <span>پیامک</span>
+                                            </button>
+                                            <button onclick="openPaymentModal('${p.id}')" class="tap-scale px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[10px] font-bold">
+                                                ثبت واریز
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+
+                <!-- Quick Ready Message Templates -->
+                <div class="ios-card p-4">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="font-extrabold text-sm text-navy-900 flex items-center gap-1.5">
+                            <i data-lucide="megaphone" class="w-4 h-4 text-blue-500"></i>
+                            <span>اطلاعیه‌ها و پیام‌های آماده</span>
+                        </h3>
+                        <button onclick="openAddTemplateModal()" class="text-[11px] font-bold text-blue-600">+ پیام جدید</button>
+                    </div>
+                    <div class="space-y-2">
+                        ${state.messageTemplates.map(tpl => `
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="font-bold text-xs text-navy-900">${tpl.title}</span>
+                                    <div class="flex items-center gap-1">
+                                        <button onclick="copyTextToClipboard(\`${tpl.text.replace(/`/g, '')}\`, 'متن اطلاعیه کپی شد')" class="px-2 py-1 rounded-lg bg-blue-600 text-white text-[10px] font-bold">کپی متن</button>
+                                        <button onclick="deleteMessageTemplate('${tpl.id}')" class="p-1 text-slate-400 hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-slate-600 whitespace-pre-line leading-relaxed">${tpl.text}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * ============================================================================
+         * 8. ATTENDANCE VIEW
+         * ============================================================================
+         */
+        function changeAttendanceDate(deltaDays) {
+            state.ui.attendanceDate = PersianDateHelper.shiftDateISO(state.ui.attendanceDate, deltaDays);
+            renderApp();
+        }
+
+        function setAttendanceDateDirect(val) {
+            if (val) {
+                state.ui.attendanceDate = val;
+                renderApp();
+            }
+        }
+
+        async function setPlayerAttendance(playerId, status) {
+            const date = state.ui.attendanceDate;
+            if (!state.attendance[date]) state.attendance[date] = {};
+            state.attendance[date][playerId] = status;
+            await persistState();
+            renderApp();
+        }
+
+        async function markAllVisiblePresent() {
+            const date = state.ui.attendanceDate;
+            if (!state.attendance[date]) state.attendance[date] = {};
+            const list = getFilteredAttendancePlayers();
+            list.forEach(p => {
+                state.attendance[date][p.id] = 'present';
+            });
+            await persistState();
+            renderApp();
+            showToast(`حضور ${PersianDateHelper.toPersianDigits(list.length)} بازیکن ثبت شد`);
+        }
+
+        function getFilteredAttendancePlayers() {
+            let list = getScopedPlayers();
+            if (state.ui.attendanceGroupFilter !== 'ALL') {
+                list = list.filter(p => p.group === state.ui.attendanceGroupFilter);
+            }
+            return list;
+        }
+
+        function renderAttendanceView() {
+            const date = state.ui.attendanceDate;
+            const dayRecords = state.attendance[date] || {};
+            const players = getFilteredAttendancePlayers();
+            const sessions = getScopedSessions();
+
+            let presentCount = 0, lateCount = 0, absentCount = 0;
+            players.forEach(p => {
+                if (dayRecords[p.id] === 'present') presentCount++;
+                else if (dayRecords[p.id] === 'late') lateCount++;
+                else if (dayRecords[p.id] === 'absent') absentCount++;
+            });
+
+            return `
+                <div class="ios-card p-4">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <button onclick="changeAttendanceDate(-1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                        <div class="text-center">
+                            <div class="font-black text-sm text-navy-900">${PersianDateHelper.getFullPersianDate(new Date(date + 'T12:00:00'))}</div>
+                            <input type="date" value="${date}" onchange="setAttendanceDateDirect(this.value)" class="text-[11px] text-slate-500 bg-transparent text-center mt-0.5">
+                        </div>
+                        <button onclick="changeAttendanceDate(1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Session Filter Pills -->
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2">
+                        <button onclick="state.ui.attendanceGroupFilter='ALL'; renderApp()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 ${state.ui.attendanceGroupFilter === 'ALL' ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-600'}">همه سانس‌ها</button>
+                        ${sessions.map(s => `
+                            <button onclick="state.ui.attendanceGroupFilter='${s.name}'; renderApp()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 ${state.ui.attendanceGroupFilter === s.name ? 'bg-court-500 text-white' : 'bg-slate-100 text-slate-600'}">${s.shortName}</button>
+                        `).join('')}
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 mt-2 border-t border-slate-100 text-[11px]">
+                        <div class="flex gap-2.5 font-bold">
+                            <span class="text-emerald-600">حاضر: ${PersianDateHelper.toPersianDigits(presentCount)}</span>
+                            <span class="text-amber-600">تاخیر: ${PersianDateHelper.toPersianDigits(lateCount)}</span>
+                            <span class="text-red-600">غایب: ${PersianDateHelper.toPersianDigits(absentCount)}</span>
+                        </div>
+                        <button onclick="markAllVisiblePresent()" class="tap-scale px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                            حاضر کردن همه ✓
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    ${players.map(p => {
+                        const st = dayRecords[p.id] || '';
+                        const ins = getInsuranceStatus(p.insuranceExpiry);
+                        const streak = getConsecutiveAbsences(p.id);
+                        return `
+                            <div class="ios-card p-3.5">
+                                <div class="flex items-start justify-between gap-2 mb-2.5">
+                                    <div onclick="openPlayerProfile('${p.id}')" class="cursor-pointer min-w-0">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span class="font-extrabold text-sm text-navy-900">${p.fullName}</span>
+                                            ${streak >= 3 ? `<span class="text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-md font-bold">${PersianDateHelper.toPersianDigits(streak)} غیبت متوالی</span>` : ''}
+                                        </div>
+                                        <div class="text-[10px] text-slate-400 truncate mt-0.5">${p.group}</div>
+                                    </div>
+                                    <div class="flex flex-col items-end gap-1 shrink-0">
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${p.tuitionPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
+                                            ${p.tuitionPaid ? 'شهریه تسویه' : 'بدهکار شهریه'}
+                                        </span>
+                                        <span class="text-[9px] px-2 py-0.5 rounded-full font-bold ${ins.badgeClass}">
+                                            بیمه: ${ins.label}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button onclick="setPlayerAttendance('${p.id}', 'present')" class="tap-scale py-2 rounded-xl text-xs font-extrabold border transition-all ${st === 'present' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                                        ✓ حاضر
+                                    </button>
+                                    <button onclick="setPlayerAttendance('${p.id}', 'late')" class="tap-scale py-2 rounded-xl text-xs font-extrabold border transition-all ${st === 'late' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                                        ⏱ تاخیر
+                                    </button>
+                                    <button onclick="setPlayerAttendance('${p.id}', 'absent')" class="tap-scale py-2 rounded-xl text-xs font-extrabold border transition-all ${st === 'absent' ? 'bg-red-600 text-white border-red-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                                        ✕ غایب
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        /**
+         * ============================================================================
+         * 9. PLAYERS DIRECTORY VIEW
+         * ============================================================================
+         */
+        function renderPlayersView() {
+            const sessions = getScopedSessions();
+            let list = getScopedPlayers();
+            if (state.ui.playerGroupFilter !== 'ALL') {
+                list = list.filter(p => p.group === state.ui.playerGroupFilter);
+            }
+            if (state.ui.playerSearch.trim()) {
+                const q = state.ui.playerSearch.trim().toLowerCase();
+                list = list.filter(p =>
+                    p.fullName.toLowerCase().includes(q) ||
+                    (p.phone && p.phone.includes(q)) ||
+                    (p.parentName && p.parentName.toLowerCase().includes(q))
+                );
+            }
+
+            return `
+                <div class="ios-card p-3.5 space-y-2.5">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-3"></i>
+                        <input type="text" value="${state.ui.playerSearch}" oninput="state.ui.playerSearch=this.value; renderApp()" placeholder="جستجوی نام بازیکن، شماره موبایل یا ولی..." class="w-full bg-slate-100 rounded-xl pr-9 pl-3 py-2.5 text-xs font-medium outline-none focus:ring-2 focus:ring-court-500">
+                    </div>
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                        <button onclick="state.ui.playerGroupFilter='ALL'; renderApp()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 ${state.ui.playerGroupFilter === 'ALL' ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-600'}">همه (${PersianDateHelper.toPersianDigits(getScopedPlayers().length)})</button>
+                        ${sessions.map(s => `
+                            <button onclick="state.ui.playerGroupFilter='${s.name}'; renderApp()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 ${state.ui.playerGroupFilter === s.name ? 'bg-court-500 text-white' : 'bg-slate-100 text-slate-600'}">${s.shortName}</button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    ${list.map(p => {
+                        const ins = getInsuranceStatus(p.insuranceExpiry);
+                        const docsCount = Object.keys(p.documents || {}).filter(k => p.documents[k]).length;
+                        const streak = getConsecutiveAbsences(p.id);
+                        return `
+                            <div onclick="openPlayerProfile('${p.id}')" class="ios-card p-3.5 tap-scale cursor-pointer">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="w-11 h-11 rounded-2xl ${getPlayerClub(p) === 'جاوید زنجان' ? 'bg-teal-600' : 'bg-navy-900'} text-white font-black text-base flex items-center justify-center shrink-0">
+                                            ${p.fullName.charAt(0)}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5">
+                                                <h4 class="font-extrabold text-sm text-navy-900 truncate">${p.fullName}</h4>
+                                                ${streak >= 3 ? `<span class="text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold">۳+ غیبت</span>` : ''}
+                                            </div>
+                                            <p class="text-[10px] text-slate-500 truncate mt-0.5">${p.group}</p>
+                                            <div class="flex items-center gap-2 mt-1 text-[10px]">
+                                                <span class="px-1.5 py-0.5 rounded font-bold ${p.tuitionPaid ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">${p.tuitionPaid ? 'تسویه' : 'بدهکار'}</span>
+                                                <span class="px-1.5 py-0.5 rounded font-bold ${ins.badgeClass}">${ins.label}</span>
+                                                <span class="text-slate-400">مدارک: ${PersianDateHelper.toPersianDigits(docsCount)}/۵</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <i data-lucide="chevron-left" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        /**
+         * ============================================================================
+         * 10. TUITION, COACH ACCOUNTS, COMMISSIONS & CLUB EXPENSES VIEW
+         * ============================================================================
+         */
+        function renderTuitionView() {
+            const players = getScopedPlayers();
+            let filtered = players;
+            if (state.ui.tuitionFilter === 'DEBTORS') filtered = players.filter(p => !p.tuitionPaid);
+            else if (state.ui.tuitionFilter === 'PAID') filtered = players.filter(p => p.tuitionPaid);
+
+            // Account breakdown across payments
+            const accountTotals = {};
+            state.accounts.forEach(acc => accountTotals[acc] = 0);
+            players.forEach(p => {
+                (p.paymentHistory || []).forEach(pay => {
+                    const acc = pay.account || 'نامشخص';
+                    accountTotals[acc] = (accountTotals[acc] || 0) + (Number(pay.amount) || 0);
+                });
+            });
+
+            // Club Expenses summary
+            const totalExpenses = (state.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+            return `
+                <!-- Monthly Cycle & Quick Actions -->
+                <div class="ios-card p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-400">دوره مالی فعال</span>
+                            <h2 class="font-black text-base text-navy-900">${state.settings.currentMonthLabel}</h2>
+                        </div>
+                        <button onclick="startNewBillingMonth()" class="tap-scale px-3 py-2 rounded-xl bg-navy-900 text-white text-[11px] font-bold flex items-center gap-1">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>شروع ماه جدید</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <button onclick="state.ui.tuitionFilter='ALL'; renderApp()" class="py-1.5 rounded-lg text-[11px] font-bold ${state.ui.tuitionFilter === 'ALL' ? 'bg-white text-navy-900 shadow-sm' : 'text-slate-500'}">همه (${PersianDateHelper.toPersianDigits(players.length)})</button>
+                        <button onclick="state.ui.tuitionFilter='DEBTORS'; renderApp()" class="py-1.5 rounded-lg text-[11px] font-bold ${state.ui.tuitionFilter === 'DEBTORS' ? 'bg-red-600 text-white shadow-sm' : 'text-slate-500'}">بدهکاران (${PersianDateHelper.toPersianDigits(players.filter(p => !p.tuitionPaid).length)})</button>
+                        <button onclick="state.ui.tuitionFilter='PAID'; renderApp()" class="py-1.5 rounded-lg text-[11px] font-bold ${state.ui.tuitionFilter === 'PAID' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500'}">تسویه (${PersianDateHelper.toPersianDigits(players.filter(p => p.tuitionPaid).length)})</button>
+                    </div>
+                </div>
+
+                <!-- Coach Commission & Settlement Accounting Panel -->
+                <div class="ios-card p-4 border-r-4 border-r-indigo-500">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="font-extrabold text-sm text-navy-900 flex items-center gap-1.5">
+                            <i data-lucide="calculator" class="w-4 h-4 text-indigo-600"></i>
+                            <span>حساب‌کتاب درصدی مربیان و تراز بدهی</span>
+                        </h3>
+                        <button onclick="openAddExpenseModal()" class="tap-scale px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
+                            + ثبت هزینه باشگاه
+                        </button>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${Object.keys(state.coachSettlements).map(coachName => {
+                            const cfg = state.coachSettlements[coachName];
+                            const sessionPlayers = state.players.filter(p => p.group && p.group.includes(cfg.sessionFilter));
+                            const sessionRevenue = sessionPlayers.filter(p => p.tuitionPaid).reduce((s, p) => s + (Number(p.monthlyFee) || 0), 0);
+                            const attendanceRatio = cfg.totalSessions > 0 ? Math.min(1, cfg.attendedSessions / cfg.totalSessions) : 1;
+                            const behaviorRatio = (cfg.behaviorScore || 100) / 100;
+                            const earnedCommission = Math.round(sessionRevenue * (cfg.commissionPercent / 100) * attendanceRatio * behaviorRatio) + (Number(cfg.fixedBase) || 0);
+
+                            // Money collected directly into this coach's card
+                            let collectedByCoach = 0;
+                            state.players.forEach(p => {
+                                (p.paymentHistory || []).forEach(pay => {
+                                    if (pay.account === cfg.accountKey) collectedByCoach += (Number(pay.amount) || 0);
+                                });
+                            });
+
+                            // Club expenses paid out of pocket by this coach
+                            const paidExpensesByCoach = (state.expenses || [])
+                                .filter(e => e.paidBy === coachName)
+                                .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+                            const netBalance = (earnedCommission + paidExpensesByCoach) - (collectedByCoach + (Number(cfg.previousDebt) || 0));
+
+                            return `
+                                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <div class="font-extrabold text-xs text-navy-900">مربی ${coachName}</div>
+                                            <div class="text-[10px] text-slate-500">پورسانت: ${PersianDateHelper.toPersianDigits(cfg.commissionPercent)}٪ • حضور: ${PersianDateHelper.toPersianDigits(cfg.attendedSessions)}/${PersianDateHelper.toPersianDigits(cfg.totalSessions)} جلسه • انضباط: ${PersianDateHelper.toPersianDigits(cfg.behaviorScore)}٪</div>
+                                        </div>
+                                        <button onclick="openCoachSettlementModal('${coachName}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-bold">تنظیم درصد/بدهی</button>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-1.5 text-[10px] bg-white p-2 rounded-xl border border-slate-100">
+                                        <div>حق‌الزحمه محاسبه‌شده: <strong class="text-emerald-700">${PersianDateHelper.formatCurrency(earnedCommission)}</strong></div>
+                                        <div>هزینه باشگاه (آب/سالن): <strong class="text-blue-700">${PersianDateHelper.formatCurrency(paidExpensesByCoach)}</strong></div>
+                                        <div>واریز به کارت مربی: <strong class="text-amber-700">${PersianDateHelper.formatCurrency(collectedByCoach)}</strong></div>
+                                        <div>بدهی قبلی مربی: <strong class="text-red-600">${PersianDateHelper.formatCurrency(cfg.previousDebt || 0)}</strong></div>
+                                    </div>
+                                    <div class="text-[11px] font-black px-2.5 py-1.5 rounded-xl text-center ${netBalance >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                                        ${netBalance >= 0
+                                            ? `بستانکاری مربی (باید به ${coachName} واریز شود): ${PersianDateHelper.formatCurrency(netBalance)} تومان`
+                                            : `بدهکاری مربی (${coachName} باید به شما بدهد): ${PersianDateHelper.formatCurrency(Math.abs(netBalance))} تومان`
+                                        }
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Recent Club Expenses List -->
+                    ${(state.expenses && state.expenses.length > 0) ? `
+                        <div class="mt-3 pt-3 border-t border-slate-100">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1.5">
+                                <span>هزینه‌های ثبت‌شده باشگاه (سالن، آب معدنی، تجهیزات):</span>
+                                <span class="text-rose-600">${PersianDateHelper.formatCurrency(totalExpenses)} تومان</span>
+                            </div>
+                            <div class="space-y-1.5 max-h-36 overflow-y-auto">
+                                ${state.expenses.slice().reverse().map(exp => `
+                                    <div class="flex items-center justify-between text-[10px] bg-rose-50/60 px-2.5 py-1.5 rounded-xl border border-rose-100">
+                                        <div>
+                                            <span class="font-bold text-navy-900">${exp.title}</span>
+                                            <span class="text-slate-500"> (پرداخت توسط: ${exp.paidBy})</span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-bold text-rose-700">${PersianDateHelper.formatCurrency(exp.amount)}</span>
+                                            <button onclick="deleteExpense('${exp.id}')" class="text-slate-400 hover:text-red-600">✕</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <!-- Account Breakdown Card -->
+                <div class="ios-card p-4">
+                    <h3 class="font-extrabold text-xs text-navy-900 mb-2 flex items-center gap-1.5">
+                        <i data-lucide="landmark" class="w-4 h-4 text-court-500"></i>
+                        <span>گزارش تفکیکی واریز به کارت‌ها</span>
+                    </h3>
+                    <div class="space-y-1.5">
+                        ${Object.entries(accountTotals).filter(([_, val]) => val > 0).map(([acc, val]) => `
+                            <div class="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded-xl">
+                                <span class="font-semibold text-slate-700">${acc}</span>
+                                <span class="font-black text-navy-900">${PersianDateHelper.formatCurrency(val)} تومان</span>
+                            </div>
+                        `).join('') || `<p class="text-[11px] text-slate-400">هنوز تراکنشی ثبت نشده است.</p>`}
+                    </div>
+                </div>
+
+                <!-- Players Tuition List -->
+                <div class="space-y-2.5">
+                    ${filtered.map(p => {
+                        const lastPay = (p.paymentHistory && p.paymentHistory.length > 0) ? p.paymentHistory[p.paymentHistory.length - 1] : null;
+                        return `
+                            <div class="ios-card p-3.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div onclick="openPlayerProfile('${p.id}')" class="cursor-pointer min-w-0">
+                                        <div class="font-extrabold text-sm text-navy-900">${p.fullName}</div>
+                                        <div class="text-[10px] text-slate-500 mt-0.5">شهریه ماهانه: ${PersianDateHelper.formatCurrency(p.monthlyFee)} تومان</div>
+                                        ${lastPay ? `<div class="text-[10px] text-emerald-700 font-semibold mt-0.5">آخرین واریز: ${lastPay.account || ''} (${(lastPay.months || []).join('، ')})</div>` : ''}
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        ${lastPay && lastPay.receiptImage ? `
+                                            <button onclick="openDocViewer('${lastPay.receiptImage}', 'فیش واریزی ${p.fullName}')" class="p-2 rounded-xl bg-blue-50 text-blue-600" title="مشاهده فیش واریزی">
+                                                <i data-lucide="image" class="w-4 h-4"></i>
+                                            </button>
+                                        ` : ''}
+                                        <button onclick="openPaymentModal('${p.id}')" class="tap-scale px-3 py-2 rounded-xl text-xs font-bold ${p.tuitionPaid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-court-500 text-white shadow-sm'}">
+                                            ${p.tuitionPaid ? 'تسویه شد ✓' : '+ ثبت پرداخت'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        /**
+         * ============================================================================
+         * 11. EVENTS & TOURNAMENTS VIEW (Minibus & League Entry)
+         * ============================================================================
+         */
+        function renderEventsView() {
+            return `
+                <div class="ios-card p-4 flex items-center justify-between">
+                    <div>
+                        <h2 class="font-black text-base text-navy-900">مسابقات، اردو و هزینه مینی‌بوس</h2>
+                        <p class="text-[11px] text-slate-500 mt-0.5">مدیریت ورودی لیگ و هزینه رفت‌وآمد بازیکنان</p>
+                    </div>
+                    <button onclick="openAddEventModal()" class="tap-scale px-3 py-2 rounded-xl bg-court-500 text-white text-xs font-bold flex items-center gap-1">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>رویداد جدید</span>
+                    </button>
+                </div>
+
+                ${state.events.length === 0 ? `
+                    <div class="ios-card p-8 text-center text-xs text-slate-400">
+                        هنوز مسابقه یا اردویی ثبت نشده است. از دکمه «رویداد جدید» استفاده کنید.
+                    </div>
+                ` : state.events.map(evt => {
+                    const partIds = Object.keys(evt.participants || {});
+                    const paidIds = partIds.filter(id => evt.participants[id].paid);
+                    const unpaidIds = partIds.filter(id => !evt.participants[id].paid);
+                    const totalCollected = paidIds.reduce((s, id) => s + (Number(evt.participants[id].amount) || Number(evt.feePerPlayer) || 0), 0);
+
+                    const announceText = `سلام وقت بخیر 🏀🚌\nاطلاعیه ${evt.title}\nتاریخ: ${PersianDateHelper.formatPersianShort(evt.date)}\nسهم هر بازیکن: ${PersianDateHelper.formatCurrency(evt.feePerPlayer)} تومان\nشماره کارت واریز: ${evt.cardNumber}\nلطفاً فیش واریزی را ارسال نمایید. — مربی مهیاد`;
+
+                    return `
+                        <div class="ios-card p-4 space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="font-black text-sm text-navy-900">${evt.title}</h3>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">تاریخ: ${PersianDateHelper.formatPersianShort(evt.date)} • سهم هر نفر: ${PersianDateHelper.formatCurrency(evt.feePerPlayer)} تومان</div>
+                                    <div class="text-[10px] text-blue-600 font-bold mt-0.5">کارت: ${evt.cardNumber}</div>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="copyTextToClipboard(\`${announceText}\`, 'اطلاعیه مسابقه کپی شد')" class="p-2 rounded-xl bg-blue-50 text-blue-600" title="کپی اطلاعیه">
+                                        <i data-lucide="copy" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="deleteEvent('${evt.id}')" class="p-2 rounded-xl bg-red-50 text-red-500" title="حذف رویداد">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-2.5 rounded-2xl text-[11px]">
+                                <div>
+                                    <div class="text-slate-400">شرکت‌کننده</div>
+                                    <div class="font-black text-navy-900">${PersianDateHelper.toPersianDigits(partIds.length)} نفر</div>
+                                </div>
+                                <div>
+                                    <div class="text-slate-400">تسویه‌شده</div>
+                                    <div class="font-black text-emerald-600">${PersianDateHelper.toPersianDigits(paidIds.length)} نفر</div>
+                                </div>
+                                <div>
+                                    <div class="text-slate-400">بدهکار</div>
+                                    <div class="font-black text-red-600">${PersianDateHelper.toPersianDigits(unpaidIds.length)} نفر</div>
+                                </div>
+                            </div>
+
+                            <div class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl">
+                                مجموع واریزی این مسابقه: ${PersianDateHelper.formatCurrency(totalCollected)} تومان
+                            </div>
+
+                            <div class="space-y-1.5 pt-1">
+                                ${partIds.map(pid => {
+                                    const p = state.players.find(x => x.id === pid);
+                                    if (!p) return '';
+                                    const info = evt.participants[pid];
+                                    return `
+                                        <div class="flex items-center justify-between text-xs p-2 rounded-xl border ${info.paid ? 'bg-emerald-50/40 border-emerald-200' : 'bg-red-50/40 border-red-200'}">
+                                            <div>
+                                                <span class="font-bold text-navy-900">${p.fullName}</span>
+                                                ${info.account ? `<span class="text-[10px] text-slate-500 block">${info.account}</span>` : ''}
+                                            </div>
+                                            <button onclick="toggleEventParticipantPaid('${evt.id}', '${pid}')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${info.paid ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}">
+                                                ${info.paid ? 'واریز شد ✓' : 'بدهکار (ثبت واریز)'}
+                                            </button>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            `;
+        }
+
+        /**
+         * ============================================================================
+         * 12. MONTHLY RANKING & AWARD VIEW
+         * ============================================================================
+         */
+        function renderRankingView() {
+            const players = getScopedPlayers();
+            const ranked = players
+                .map(p => ({ player: p, score: calculatePlayerMonthlyRankScore(p) }))
+                .sort((a, b) => b.score.total - a.score.total);
+
+            const winner = ranked[0];
+
+            return `
+                <div class="ios-card p-4 bg-gradient-to-l from-amber-500 to-orange-500 text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">برترین بازیکن ماه برای اهدای جایزه</span>
+                            <h2 class="font-black text-lg mt-1">${winner ? winner.player.fullName : '---'}</h2>
+                            <p class="text-xs text-white/90 mt-0.5">امتیاز کل: ${winner ? PersianDateHelper.toPersianDigits(winner.score.total) : '۰'} از ۱۰۰ (مالی + حضورغیاب + اخلاق)</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">🏆</div>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    ${ranked.map(({ player, score }, idx) => `
+                        <div class="ios-card p-3.5 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl font-black text-sm flex items-center justify-center shrink-0 ${idx === 0 ? 'bg-amber-400 text-navy-900' : (idx === 1 ? 'bg-slate-300 text-navy-900' : (idx === 2 ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600'))}">
+                                    ${PersianDateHelper.toPersianDigits(idx + 1)}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-extrabold text-sm text-navy-900 truncate">${player.fullName}</div>
+                                    <div class="text-[10px] text-slate-500 mt-0.5">
+                                        مالی: ${PersianDateHelper.toPersianDigits(score.financialScore)}/۴۰ • حضور: ${PersianDateHelper.toPersianDigits(score.attendanceScore)}/۴۰ • اخلاق: ${PersianDateHelper.toPersianDigits(score.behaviorScore)}/۲۰
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-black text-base text-court-500">${PersianDateHelper.toPersianDigits(score.total)}</span>
+                                <button onclick="cyclePlayerRating('${player.id}')" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold" title="تغییر امتیاز اخلاق مربی">
+                                    ★ ${PersianDateHelper.toPersianDigits(player.coachRating || 4)}/۵
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        async function cyclePlayerRating(playerId) {
+            const p = state.players.find(x => x.id === playerId);
+            if (!p) return;
+            p.coachRating = ((p.coachRating || 4) % 5) + 1;
+            await persistState();
+            renderApp();
+            showToast(`امتیاز اخلاق ${p.fullName} به ${PersianDateHelper.toPersianDigits(p.coachRating)} از ۵ تغییر کرد`);
+        }
+
+        /**
+         * ============================================================================
+         * 13. MODALS (PROFILE, DOCUMENTS, PAYMENT + RECEIPT, ADD/EDIT PLAYER, ETC.)
+         * ============================================================================
+         */
+        function openModal(html) {
+            const root = document.getElementById('modal-root');
+            const panel = document.getElementById('modal-panel');
+            if (!root || !panel) return;
+            panel.innerHTML = html;
+            root.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            const root = document.getElementById('modal-root');
+            if (root) root.classList.add('hidden');
+        }
+
+        function openDocViewer(imgSrc, title = 'مشاهده تصویر', onDeleteCallback = null) {
+            const modal = document.getElementById('doc-viewer-modal');
+            const img = document.getElementById('doc-viewer-img');
+            const titleEl = document.getElementById('doc-viewer-title');
+            const delBtn = document.getElementById('doc-viewer-delete-btn');
+            if (!modal || !img) return;
+            img.src = imgSrc;
+            titleEl.textContent = title;
+            if (onDeleteCallback) {
+                delBtn.classList.remove('hidden');
+                delBtn.onclick = () => {
+                    onDeleteCallback();
+                    closeDocViewer();
+                };
+            } else {
+                delBtn.classList.add('hidden');
+            }
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDocViewer() {
+            const modal = document.getElementById('doc-viewer-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function openPlayerProfile(playerId) {
+            const p = state.players.find(x => x.id === playerId);
+            if (!p) return;
+            const ins = getInsuranceStatus(p.insuranceExpiry);
+            const att = getPlayerAttendanceStats(p.id);
+            const streak = getConsecutiveAbsences(p.id);
+            const smsDebtMsg = `سلام خانواده محترم ${p.fullName} 🏀\nیادآوری می‌شود شهریه دوره ${state.settings.currentMonthLabel} به مبلغ ${PersianDateHelper.formatCurrency(p.monthlyFee)} تومان هنوز تسویه نشده است. لطفاً نسبت به واریز آن اقدام فرمایید. — مربی مهیاد`;
+
+            openModal(`
+                <div class="p-4 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-navy-900 text-white font-black text-lg flex items-center justify-center">${p.fullName.charAt(0)}</div>
+                            <div>
+                                <h3 class="font-black text-base text-navy-900">${p.fullName}</h3>
+                                <p class="text-[11px] text-slate-500">${p.group}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openEditPlayerModal('${p.id}')" class="p-2 rounded-xl bg-slate-100 text-navy-900"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                            <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+
+                    ${streak >= 3 ? `
+                        <div class="p-3 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700 font-bold">
+                            ⚠️ هشدار: این بازیکن ${PersianDateHelper.toPersianDigits(streak)} جلسه متوالی غیبت داشته است!
+                        </div>
+                    ` : ''}
+
+                    <!-- Personal, Parent & Medical Info -->
+                    <div class="bg-slate-50 p-3.5 rounded-2xl space-y-2 text-xs">
+                        <div class="flex justify-between"><span class="text-slate-400">موبایل بازیکن:</span><a href="tel:${p.phone}" class="font-bold text-blue-600">${p.phone || '---'}</a></div>
+                        <div class="flex justify-between"><span class="text-slate-400">نام و تلفن ولی:</span><a href="tel:${p.parentPhone}" class="font-bold text-blue-600">${p.parentName || ''} (${p.parentPhone || '---'})</a></div>
+                        <div class="flex justify-between"><span class="text-slate-400">شغل اولیا:</span><span class="font-bold text-navy-900">${p.parentJob || 'ثبت نشده'}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">آدرس منزل:</span><span class="font-bold text-navy-900 text-left max-w-[65%]">${p.address || 'ثبت نشده'}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">پست بازی:</span><span class="font-bold text-navy-900">${p.position || '---'}</span></div>
+                        <div class="pt-1 border-t border-slate-200">
+                            <span class="text-slate-400 block mb-0.5">سوابق پزشکی / بیماری / شکستگی:</span>
+                            <span class="font-bold ${p.medicalHistory && p.medicalHistory !== 'ندارد' && p.medicalHistory !== 'ندارد - سلامت کامل' ? 'text-red-600' : 'text-emerald-700'}">${p.medicalHistory || 'ندارد'}</span>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Summary -->
+                    <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-2.5 rounded-2xl text-xs">
+                        <div><span class="text-slate-400 block text-[10px]">حاضر</span><strong class="text-emerald-600">${PersianDateHelper.toPersianDigits(att.present)}</strong></div>
+                        <div><span class="text-slate-400 block text-[10px]">تاخیر</span><strong class="text-amber-600">${PersianDateHelper.toPersianDigits(att.late)}</strong></div>
+                        <div><span class="text-slate-400 block text-[10px]">غایب</span><strong class="text-red-600">${PersianDateHelper.toPersianDigits(att.absent)}</strong></div>
+                    </div>
+
+                    <!-- Sports Insurance Direct Date Setting -->
+                    <div class="p-3.5 rounded-2xl border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold text-xs text-navy-900">تاریخ اعتبار بیمه ورزشی</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${ins.badgeClass}">${ins.label}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="date" id="profile-ins-date" value="${p.insuranceExpiry || ''}" class="flex-1 bg-slate-100 rounded-xl px-3 py-2 text-xs font-bold">
+                            <button onclick="savePlayerInsuranceDate('${p.id}')" class="px-3 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">ذخیره تاریخ</button>
+                        </div>
+                    </div>
+
+                    <!-- 5 Uploadable Documents Vault -->
+                    <div class="space-y-2">
+                        <h4 class="font-extrabold text-xs text-navy-900">مدارک پرونده بازیکن</h4>
+                        <div class="grid grid-cols-1 gap-2">
+                            ${DOCUMENT_TYPES.map(doc => {
+                                const hasFile = p.documents && p.documents[doc.key];
+                                return `
+                                    <div class="flex items-center justify-between p-2.5 rounded-xl border ${hasFile ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+                                        <span class="text-xs font-bold text-navy-900">${doc.label}</span>
+                                        <div class="flex items-center gap-1.5">
+                                            ${hasFile ? `
+                                                <button onclick="openDocViewer('${p.documents[doc.key]}', '${doc.label} - ${p.fullName}', () => deletePlayerDoc('${p.id}', '${doc.key}'))" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">مشاهده</button>
+                                            ` : ''}
+                                            <label class="px-2.5 py-1 rounded-lg bg-navy-900 text-white text-[10px] font-bold cursor-pointer">
+                                                ${hasFile ? 'تغییر' : 'آپلود'}
+                                                <input type="file" accept="image/*" class="hidden" onchange="uploadPlayerDoc('${p.id}', '${doc.key}', this)">
+                                            </label>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Tuition Actions & Payment History with Receipts -->
+                    <div class="space-y-2 pt-2 border-t border-slate-100">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-extrabold text-xs text-navy-900">سوابق پرداخت شهریه و فیش‌ها</h4>
+                            <button onclick="openPaymentModal('${p.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">+ ثبت پرداخت / فیش</button>
+                        </div>
+                        ${!p.tuitionPaid ? `
+                            <button onclick="sendSmsToParent('${p.parentPhone || p.phone}', \`${smsDebtMsg}\`)" class="w-full py-2.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold flex items-center justify-center gap-1.5">
+                                <i data-lucide="message-square" class="w-4 h-4"></i>
+                                <span>ارسال پیامک بدهی شهریه به ولی</span>
+                            </button>
+                        ` : ''}
+                        <div class="space-y-2">
+                            ${(p.paymentHistory || []).slice().reverse().map(pay => `
+                                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                                    <div>
+                                        <div class="font-bold text-navy-900">${PersianDateHelper.formatCurrency(pay.amount)} تومان • ${(pay.months || []).join('، ')}</div>
+                                        <div class="text-[10px] text-slate-500">${pay.account || ''} • ${PersianDateHelper.formatPersianShort(pay.date)}</div>
+                                    </div>
+                                    ${pay.receiptImage ? `
+                                        <button onclick="openDocViewer('${pay.receiptImage}', 'فیش واریزی ${p.fullName}')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[10px] font-bold">مشاهده فیش</button>
+                                    ` : `<span class="text-[10px] text-slate-400">بدون فیش</span>`}
+                                </div>
+                            `).join('') || `<p class="text-[11px] text-slate-400">سابقه پرداختی ثبت نشده است.</p>`}
+                        </div>
+                    </div>
+
+                    <button onclick="deletePlayer('${p.id}')" class="w-full py-2.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold mt-2">حذف پرونده بازیکن</button>
+                </div>
+            `);
+        }
+
+        async function savePlayerInsuranceDate(playerId) {
+            const p = state.players.find(x => x.id === playerId);
+            const val = document.getElementById('profile-ins-date').value;
+            if (!p) return;
+            p.insuranceExpiry = val;
+            await persistState();
+            renderApp();
+            openPlayerProfile(playerId);
+            showToast('تاریخ اعتبار بیمه ورزشی ذخیره شد');
+        }
+
+        async function uploadPlayerDoc(playerId, docKey, inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+            const p = state.players.find(x => x.id === playerId);
+            if (!p) return;
+            try {
+                const compressed = await compressImageFile(file);
+                if (!p.documents) p.documents = {};
+                p.documents[docKey] = compressed;
+                await persistState();
+                openPlayerProfile(playerId);
+                renderApp();
+                showToast('تصویر مدرک با موفقیت آپلود شد');
+            } catch (e) {
+                showToast('خطا در پردازش تصویر', true);
+            }
+        }
+
+        async function deletePlayerDoc(playerId, docKey) {
+            const p = state.players.find(x => x.id === playerId);
+            if (!p || !p.documents) return;
+            delete p.documents[docKey];
+            await persistState();
+            openPlayerProfile(playerId);
+            renderApp();
+            showToast('مدرک حذف شد');
+        }
+
+        function openPaymentModal(playerId) {
+            const p = state.players.find(x => x.id === playerId);
+            if (!p) return;
+            const curMonth = PersianDateHelper.getCurrentPersianMonthName();
+            openModal(`
+                <div class="p-4 space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <h3 class="font-black text-sm text-navy-900">ثبت پرداخت شهریه: ${p.fullName}</h3>
+                        <button onclick="closeModal()" class="p-1.5 rounded-xl bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">مبلغ واریزی (تومان)</label>
+                        <input type="number" id="pay-amount" value="${p.monthlyFee || state.settings.defaultFee}" class="w-full bg-slate-100 rounded-xl px-3 py-2.5 text-sm font-black">
+                    </div>
+
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">تاریخ واریز</label>
+                        <input type="date" id="pay-date" value="${PersianDateHelper.getTodayISO()}" class="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs font-bold">
+                    </div>
+
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">بابت دوره ماه (انتخاب از ۱۲ ماه سال)</label>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            ${PERSIAN_MONTHS.map(m => `
+                                <label class="flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">
+                                    <input type="checkbox" name="pay-months" value="${m}" ${m === curMonth ? 'checked' : ''} class="accent-court-500">
+                                    <span>${m}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">واریز به حساب / کارت کدام مربی؟</label>
+                        <select id="pay-account" class="w-full bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-bold">
+                            ${state.accounts.map(acc => `<option value="${acc}">${acc}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">آپلود اسکرین‌شات فیش واریزی (اختیاری)</label>
+                        <input type="file" id="pay-receipt-file" accept="image/*" class="w-full text-xs bg-slate-100 p-2 rounded-xl">
+                    </div>
+
+                    <button onclick="submitPlayerPayment('${p.id}')" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-black text-sm shadow-lg">
+                        تایید و ثبت پرداخت شهریه ✓
+                    </button>
+                </div>
+            `);
+        }
+
+        async function submitPlayerPayment(playerId) {
+            const p = state.players.find(x => x.id === playerId);
+            if (!p) return;
+            const amount = Number(document.getElementById('pay-amount').value) || 0;
+            const date = document.getElementById('pay-date').value || PersianDateHelper.getTodayISO();
+            const account = document.getElementById('pay-account').value;
+            const months = Array.from(document.querySelectorAll('input[name="pay-months"]:checked')).map(el => el.value);
+            const fileInput = document.getElementById('pay-receipt-file');
+
+            let receiptImage = null;
+            if (fileInput && fileInput.files && fileInput.files[0]) {
+                receiptImage = await compressImageFile(fileInput.files[0]);
+            }
+
+            if (!p.paymentHistory) p.paymentHistory = [];
+            p.paymentHistory.push({
+                id: 'pay_' + Date.now(),
+                date,
+                amount,
+                months: months.length > 0 ? months : [PersianDateHelper.getCurrentPersianMonthName()],
+                account,
+                receiptImage
+            });
+            p.tuitionPaid = true;
+            p.lastPaymentDate = date;
+
+            await persistState();
+            closeModal();
+            renderApp();
+            showToast(`پرداخت شهریه ${p.fullName} ثبت شد`);
+        }
+
+        function openAddPlayerModal() {
+            const defaultSessions = getScopedSessions();
+            const defaultGroup = defaultSessions.length > 0 ? defaultSessions[0].name : AGE_GROUPS[0];
+            renderPlayerFormModal(null, defaultGroup);
+        }
+
+        function openEditPlayerModal(playerId) {
+            const p = state.players.find(x => x.id === playerId);
+            if (p) renderPlayerFormModal(p, p.group);
+        }
+
+        function renderPlayerFormModal(player, defaultGroup) {
+            const isEdit = !!player;
+            openModal(`
+                <div class="p-4 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <h3 class="font-black text-sm text-navy-900">${isEdit ? 'ویرایش پرونده بازیکن' : 'ثبت بازیکن جدید'}</h3>
+                        <button onclick="closeModal()" class="p-1.5 rounded-xl bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">نام و نام خانوادگی بازیکن *</label>
+                            <input type="text" id="pf-name" value="${isEdit ? player.fullName : ''}" placeholder="مثلاً: امیررضا کاظمی" class="w-full bg-slate-100 rounded-xl px-3 py-2.5 font-bold">
+                        </div>
+
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">سانس تمرینی و باشگاه</label>
+                            <select id="pf-group" class="w-full bg-slate-100 rounded-xl px-3 py-2.5 font-bold">
+                                ${AGE_GROUPS.map(g => `<option value="${g}" ${(isEdit ? player.group : defaultGroup) === g ? 'selected' : ''}>${g}</option>`).join('')}
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="font-bold text-slate-600 block mb-1">موبایل بازیکن</label>
+                                <input type="tel" id="pf-phone" value="${isEdit ? (player.phone || '') : ''}" placeholder="0912..." class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                            </div>
+                            <div>
+                                <label class="font-bold text-slate-600 block mb-1">تلفن اولیا *</label>
+                                <input type="tel" id="pf-parent-phone" value="${isEdit ? (player.parentPhone || '') : ''}" placeholder="0912..." class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="font-bold text-slate-600 block mb-1">نام ولی</label>
+                                <input type="text" id="pf-parent-name" value="${isEdit ? (player.parentName || '') : ''}" placeholder="آقای/خانم..." class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                            </div>
+                            <div>
+                                <label class="font-bold text-slate-600 block mb-1">شغل اولیا</label>
+                                <input type="text" id="pf-parent-job" value="${isEdit ? (player.parentJob || '') : ''}" placeholder="مثلاً: مهندس / آزاد" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">آدرس محل سکونت</label>
+                            <input type="text" id="pf-address" value="${isEdit ? (player.address || '') : ''}" placeholder="خیابان، کوچه، پلاک..." class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                        </div>
+
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">سوابق پزشکی / بیماری / شکستگی</label>
+                            <input type="text" id="pf-medical" value="${isEdit ? (player.medicalHistory || 'ندارد') : 'ندارد'}" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="font-bold text-slate-600 block mb-1">شهریه ماهانه (تومان)</label>
+                                <input type="number" id="pf-fee" value="${isEdit ? player.monthlyFee : state.settings.defaultFee}" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                            </div>
+                            <div>
+                                <label class="font-bold text-slate-600 block mb-1">تاریخ انقضای بیمه ورزشی</label>
+                                <input type="date" id="pf-ins" value="${isEdit ? (player.insuranceExpiry || '') : ''}" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">پست بازی</label>
+                            <select id="pf-pos" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                                ${POSITIONS.map(pos => `<option value="${pos}" ${isEdit && player.position === pos ? 'selected' : ''}>${pos}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <button onclick="savePlayerForm('${isEdit ? player.id : ''}')" class="w-full py-3 rounded-2xl bg-court-500 text-white font-black text-sm shadow-lg">
+                        ${isEdit ? 'ذخیره تغییرات' : 'ثبت بازیکن در باشگاه'}
+                    </button>
+                </div>
+            `);
+        }
+
+        async function savePlayerForm(existingId) {
+            const fullName = document.getElementById('pf-name').value.trim();
+            if (!fullName) {
+                showToast('لطفاً نام بازیکن را وارد کنید', true);
+                return;
+            }
+            const data = {
+                fullName,
+                group: document.getElementById('pf-group').value,
+                phone: document.getElementById('pf-phone').value.trim(),
+                parentPhone: document.getElementById('pf-parent-phone').value.trim(),
+                parentName: document.getElementById('pf-parent-name').value.trim(),
+                parentJob: document.getElementById('pf-parent-job').value.trim(),
+                address: document.getElementById('pf-address').value.trim(),
+                medicalHistory: document.getElementById('pf-medical').value.trim() || 'ندارد',
+                monthlyFee: Number(document.getElementById('pf-fee').value) || state.settings.defaultFee,
+                insuranceExpiry: document.getElementById('pf-ins').value || null,
+                position: document.getElementById('pf-pos').value
+            };
+
+            if (existingId) {
+                const idx = state.players.findIndex(p => p.id === existingId);
+                if (idx !== -1) state.players[idx] = { ...state.players[idx], ...data };
+            } else {
+                state.players.unshift({
+                    id: 'p_' + Date.now(),
+                    ...data,
+                    tuitionPaid: false,
+                    lastPaymentDate: null,
+                    coachRating: 4,
+                    documents: {},
+                    paymentHistory: []
+                });
+            }
+
+            await persistState();
+            closeModal();
+            renderApp();
+            showToast(existingId ? 'اطلاعات بازیکن بروزرسانی شد' : 'بازیکن جدید اضافه شد');
+        }
+
+        async function deletePlayer(playerId) {
+            state.players = state.players.filter(p => p.id !== playerId);
+            await persistState();
+            closeModal();
+            renderApp();
+            showToast('پرونده بازیکن حذف شد');
+        }
+
+        async function startNewBillingMonth() {
+            const nextLabel = prompt('نام دوره/ماه جدید را وارد کنید (مثلاً: دی ۱۴۰۵):', PersianDateHelper.getCurrentPersianMonthYear());
+            if (!nextLabel) return;
+            state.settings.currentMonthLabel = nextLabel;
+            state.players.forEach(p => {
+                p.tuitionPaid = false;
+            });
+            await persistState();
+            renderApp();
+            showToast(`دوره مالی جدید (${nextLabel}) آغاز شد`);
+        }
+
+        function openCoachSettlementModal(coachName) {
+            const cfg = state.coachSettlements[coachName];
+            if (!cfg) return;
+            openModal(`
+                <div class="p-4 space-y-3 text-xs">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-black text-sm text-navy-900">تنظیمات مالی و پورسانت مربی ${coachName}</h3>
+                        <button onclick="closeModal()" class="p-1.5 rounded-xl bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">درصد پورسانت شهریه (٪)</label>
+                            <input type="number" id="cs-percent" value="${cfg.commissionPercent}" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">مبلغ ثابت ماهانه (تومان)</label>
+                            <input type="number" id="cs-fixed" value="${cfg.fixedBase || 0}" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">جلسات حضور مربی</label>
+                            <input type="number" id="cs-att" value="${cfg.attendedSessions}" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">کل جلسات سانس</label>
+                            <input type="number" id="cs-tot" value="${cfg.totalSessions}" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">امتیاز رفتار و نظم (از ۱۰۰)</label>
+                            <input type="number" id="cs-beh" value="${cfg.behaviorScore}" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">بدهی قبلی مربی به شما</label>
+                            <input type="number" id="cs-debt" value="${cfg.previousDebt || 0}" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                        </div>
+                    </div>
+                    <button onclick="saveCoachSettlement('${coachName}')" class="w-full py-3 rounded-2xl bg-indigo-600 text-white font-black text-sm">ذخیره محاسبات مربی</button>
+                </div>
+            `);
+        }
+
+        async function saveCoachSettlement(coachName) {
+            const cfg = state.coachSettlements[coachName];
+            if (!cfg) return;
+            cfg.commissionPercent = Number(document.getElementById('cs-percent').value) || 0;
+            cfg.fixedBase = Number(document.getElementById('cs-fixed').value) || 0;
+            cfg.attendedSessions = Number(document.getElementById('cs-att').value) || 0;
+            cfg.totalSessions = Number(document.getElementById('cs-tot').value) || 8;
+            cfg.behaviorScore = Number(document.getElementById('cs-beh').value) || 100;
+            cfg.previousDebt = Number(document.getElementById('cs-debt').value) || 0;
+            await persistState();
+            closeModal();
+            renderApp();
+            showToast(`تراز مالی مربی ${coachName} بروزرسانی شد`);
+        }
+
+        function openAddExpenseModal() {
+            openModal(`
+                <div class="p-4 space-y-3 text-xs">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-black text-sm text-navy-900">ثبت هزینه باشگاه (سالن، آب معدنی، تجهیزات)</h3>
+                        <button onclick="closeModal()" class="p-1.5 rounded-xl bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-600 block mb-1">شرح هزینه</label>
+                        <input type="text" id="exp-title" placeholder="مثلاً: اجاره سالن / خرید ۲ باکس آب معدنی / پیچ و مهره حلقه" class="w-full bg-slate-100 rounded-xl px-3 py-2.5 font-bold">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-600 block mb-1">مبلغ هزینه (تومان)</label>
+                        <input type="number" id="exp-amount" placeholder="مثلاً: 450000" class="w-full bg-slate-100 rounded-xl px-3 py-2.5 font-bold">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-600 block mb-1">پرداخت‌کننده (از جیب چه کسی پرداخت شده؟)</label>
+                        <select id="exp-paidby" class="w-full bg-slate-100 rounded-xl px-3 py-2.5 font-bold">
+                            <option value="مهیاد (خودم)">مهیاد (خودم)</option>
+                            <option value="ماهان اشجری">ماهان اشجری</option>
+                            <option value="دانیال جدیدی">دانیال جدیدی</option>
+                        </select>
+                    </div>
+                    <button onclick="submitClubExpense()" class="w-full py-3 rounded-2xl bg-rose-600 text-white font-black text-sm">ثبت هزینه در تراز باشگاه</button>
+                </div>
+            `);
+        }
+
+        async function submitClubExpense() {
+            const title = document.getElementById('exp-title').value.trim();
+            const amount = Number(document.getElementById('exp-amount').value) || 0;
+            const paidBy = document.getElementById('exp-paidby').value;
+            if (!title || amount <= 0) {
+                showToast('شرح و مبلغ هزینه را وارد کنید', true);
+                return;
+            }
+            if (!state.expenses) state.expenses = [];
+            state.expenses.push({
+                id: 'exp_' + Date.now(),
+                title,
+                amount,
+                paidBy,
+                date: PersianDateHelper.getTodayISO()
+            });
+            await persistState();
+            closeModal();
+            renderApp();
+            showToast('هزینه باشگاه ثبت و در تراز مربیان لحاظ شد');
+        }
+
+        async function deleteExpense(expId) {
+            state.expenses = (state.expenses || []).filter(e => e.id !== expId);
+            await persistState();
+            renderApp();
+            showToast('هزینه حذف شد');
+        }
+
+        function openAddEventModal() {
+            const players = getScopedPlayers();
+            openModal(`
+                <div class="p-4 space-y-3 text-xs">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-black text-sm text-navy-900">ثبت مسابقه / اردو / کرایه مینی‌بوس</h3>
+                        <button onclick="closeModal()" class="p-1.5 rounded-xl bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-600 block mb-1">عنوان رویداد</label>
+                        <input type="text" id="evt-title" placeholder="مثلاً: مسابقه لیگ زنجان + کرایه مینی‌بوس" class="w-full bg-slate-100 rounded-xl px-3 py-2.5 font-bold">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">تاریخ رویداد</label>
+                            <input type="date" id="evt-date" value="${PersianDateHelper.getTodayISO()}" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 block mb-1">سهم هر بازیکن (تومان)</label>
+                            <input type="number" id="evt-fee" value="350000" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-600 block mb-1">شماره کارت واریزی</label>
+                        <input type="text" id="evt-card" value="۶۲۱۹-۸۶۱۹-****-۴۸۱۲ (کارت بلو مهیاد)" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-600 block mb-1">انتخاب بازیکنان اعزامی:</label>
+                        <div class="max-h-40 overflow-y-auto space-y-1 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                            ${players.map(p => `
+                                <label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white cursor-pointer">
+                                    <input type="checkbox" name="evt-players" value="${p.id}" checked class="accent-court-500">
+                                    <span class="font-bold">${p.fullName}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <button onclick="submitNewEvent()" class="w-full py-3 rounded-2xl bg-court-500 text-white font-black text-sm">ثبت رویداد و لیست بدهکاران</button>
+                </div>
+            `);
+        }
+
+        async function submitNewEvent() {
+            const title = document.getElementById('evt-title').value.trim();
+            if (!title) {
+                showToast('عنوان مسابقه یا اردو را وارد کنید', true);
+                return;
+            }
+            const date = document.getElementById('evt-date').value;
+            const feePerPlayer = Number(document.getElementById('evt-fee').value) || 0;
+            const cardNumber = document.getElementById('evt-card').value.trim();
+            const selectedIds = Array.from(document.querySelectorAll('input[name="evt-players"]:checked')).map(el => el.value);
+
+            const participants = {};
+            selectedIds.forEach(id => {
+                participants[id] = { paid: false, amount: feePerPlayer, account: '', date: null };
+            });
+
+            state.events.unshift({
+                id: 'evt_' + Date.now(),
+                title,
+                date,
+                feePerPlayer,
+                cardNumber,
+                participants
+            });
+            await persistState();
+            closeModal();
+            renderApp();
+            showToast('مسابقه جدید ثبت شد');
+        }
+
+        async function toggleEventParticipantPaid(evtId, playerId) {
+            const evt = state.events.find(e => e.id === evtId);
+            if (!evt || !evt.participants[playerId]) return;
+            const cur = evt.participants[playerId];
+            cur.paid = !cur.paid;
+            cur.date = cur.paid ? PersianDateHelper.getTodayISO() : null;
+            cur.account = cur.paid ? 'کارت بلو مهیاد (خودم)' : '';
+            await persistState();
+            renderApp();
+            showToast(cur.paid ? 'پرداخت هزینه مسابقه ثبت شد' : 'وضعیت به بدهکار تغییر کرد');
+        }
+
+        async function deleteEvent(evtId) {
+            state.events = state.events.filter(e => e.id !== evtId);
+            await persistState();
+            renderApp();
+            showToast('رویداد حذف شد');
+        }
+
+        function openAddTemplateModal() {
+            openModal(`
+                <div class="p-4 space-y-3 text-xs">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-black text-sm text-navy-900">افزودن پیام پیش‌فرض جدید</h3>
+                        <button onclick="closeModal()" class="p-1.5 rounded-xl bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-600 block mb-1">عنوان پیام</label>
+                        <input type="text" id="tpl-title" placeholder="مثلاً: تغییر ساعت تمرین پنجشنبه" class="w-full bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-600 block mb-1">متن پیام</label>
+                        <textarea id="tpl-text" rows="4" placeholder="متن کامل اطلاعیه..." class="w-full bg-slate-100 rounded-xl px-3 py-2 font-medium"></textarea>
+                    </div>
+                    <button onclick="saveMessageTemplate()" class="w-full py-3 rounded-2xl bg-blue-600 text-white font-black text-sm">ذخیره پیام آماده</button>
+                </div>
+            `);
+        }
+
+        async function saveMessageTemplate() {
+            const title = document.getElementById('tpl-title').value.trim();
+            const text = document.getElementById('tpl-text').value.trim();
+            if (!title || !text) return;
+            state.messageTemplates.unshift({ id: 'tpl_' + Date.now(), title, text });
+            await persistState();
+            closeModal();
+            renderApp();
+            showToast('پیام پیش‌فرض ذخیره شد');
+        }
+
+        async function deleteMessageTemplate(tplId) {
+            state.messageTemplates = state.messageTemplates.filter(t => t.id !== tplId);
+            await persistState();
+            renderApp();
+            showToast('پیام حذف شد');
+        }
+
+        function openSettingsModal() {
+            openModal(`
+                <div class="p-4 space-y-3 text-xs">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-black text-sm text-navy-900">تنظیمات و پشتیبان‌گیری اطلاعات</h3>
+                        <button onclick="closeModal()" class="p-1.5 rounded-xl bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-600 block mb-1">افزودن شماره کارت / حساب مربی جدید</label>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="new-acc-name" placeholder="مثلاً: کارت مربی علی..." class="flex-1 bg-slate-100 rounded-xl px-3 py-2 font-bold">
+                            <button onclick="addNewAccount()" class="px-3 py-2 rounded-xl bg-navy-900 text-white font-bold">افزودن</button>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 space-y-2">
+                        <button onclick="exportBackupJSON()" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold">📥 دانلود فایل پشتیبان (Backup)</button>
+                        <button onclick="clearDemoPlayers()" class="w-full py-2.5 rounded-xl bg-red-50 text-red-600 font-bold border border-red-200">🗑 پاک کردن بازیکنان نمونه و شروع لیست خالی</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        async function addNewAccount() {
+            const val = document.getElementById('new-acc-name').value.trim();
+            if (!val) return;
+            state.accounts.push(val);
+            await persistState();
+            closeModal();
+            renderApp();
+            showToast('حساب جدید اضافه شد');
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rushers-javid-backup-${PersianDateHelper.getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('فایل پشتیبان دانلود شد');
+        }
+
+        async function clearDemoPlayers() {
+            state.players = [];
+            state.attendance = {};
+            state.events = [];
+            await persistState();
+            closeModal();
+            renderApp();
+            showToast('لیست بازیکنان خالی شد؛ اکنون بازیکنان واقعی خود را اضافه کنید');
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
