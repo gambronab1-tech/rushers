@@ -1,0 +1,2893 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RUSHERS">
+    <meta name="theme-color" content="#09090b">
+    <title>آکادمی بسکتبال راشرز و قهرمانان جاوید | پنل مربی مهیاد کاظمی</title>
+
+    <!-- آیکون اختصاصی RUSHERS برای صفحه اصلی آیفون -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f97316'/%3E%3Cstop offset='100%25' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='240' height='240' rx='54' fill='%2309090b'/%3E%3Ccircle cx='120' cy='105' r='58' fill='url(%23g)'/%3E%3Cpath d='M62 105h116M120 47v116M80 65c24 22 24 58 0 80M160 65c-24 22-24 58 0 80' stroke='%2309090b' stroke-width='7' fill='none'/%3E%3Ctext x='120' y='204' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='900' font-size='26' letter-spacing='3'%3ERUSHERS%3C/text%3E%3C/svg%3E">
+
+    <!-- فونت وزیرمتن -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Vazirmatn', system-ui, sans-serif;
+            background-color: #09090b;
+            color: #f8fafc;
+            overflow-x: hidden;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.35); }
+            50% { box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); }
+        }
+        .alarm-pulse {
+            animation: pulseGlow 2s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-zinc-950 text-slate-100 selection:bg-orange-500 selection:text-white">
+
+    <!-- کانتینر اصلی اپلیکیشن -->
+    <div id="app" class="min-h-screen flex flex-col"></div>
+
+    <!-- کانتینر مودال‌ها -->
+    <div id="modal-root"></div>
+
+    <!-- کانتینر پیام‌ها (Toast) -->
+    <div id="toast-root" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+    <script>
+        /* =========================================================================
+           تنظیمات پایه، باشگاه‌ها، سانس‌ها و داده‌های اولیه
+           ========================================================================= */
+        const STORAGE_KEY = 'rushers_javid_academy_v4';
+
+        const PERSIAN_MONTHS = [
+            'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+            'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+        ];
+
+        const PERSIAN_YEARS = ['1403', '1404', '1405', '1406', '1407'];
+
+        // نگاشت روزهای هفته جاوااسکریپت (0=یکشنبه ... 6=شنبه) به نام روز فارسی
+        const JS_DAY_TO_FA = {
+            6: 'شنبه',
+            0: 'یکشنبه',
+            1: 'دوشنبه',
+            2: 'سه‌شنبه',
+            3: 'چهارشنبه',
+            4: 'پنجشنبه',
+            5: 'جمعه'
+        };
+
+        const CLUBS = {
+            rushers: {
+                id: 'rushers',
+                name: 'آکادمی بسکتبال راشرز',
+                shortName: 'راشرز',
+                city: '',
+                coachName: 'مهیاد کاظمی',
+                accent: 'orange',
+                defaultFee: 780000,
+                sessions: [
+                    {
+                        id: 'r_mon_amini',
+                        title: 'دوشنبه‌ها | ۱۵:۰۰ تا ۱۶:۳۰ — سالن امینی',
+                        dayName: 'دوشنبه',
+                        startHour: 15,
+                        startMin: 0,
+                        endTime: '16:30',
+                        hall: 'سالن امینی',
+                        coach: 'مهیاد کاظمی'
+                    },
+                    {
+                        id: 'r_fri_amini_abhar',
+                        title: 'جمعه‌ها | ۱۶:۳۰ تا ۱۸:۰۰ — سالن امینی ابهر',
+                        dayName: 'جمعه',
+                        startHour: 16,
+                        startMin: 30,
+                        endTime: '18:00',
+                        hall: 'سالن امینی ابهر',
+                        coach: 'مهیاد کاظمی'
+                    },
+                    {
+                        id: 'r_thu_fri_valiasr',
+                        title: 'پنجشنبه و جمعه‌ها | ۱۰:۳۰ تا ۱۲:۰۰ — سالن ولیعصر (مربی: مهیاد کاظمی)',
+                        dayName: 'پنجشنبه و جمعه',
+                        daysList: ['پنجشنبه', 'جمعه'],
+                        startHour: 10,
+                        startMin: 30,
+                        endTime: '12:00',
+                        hall: 'سالن ولیعصر',
+                        coach: 'مهیاد کاظمی'
+                    },
+                    {
+                        id: 'r_thu_fri_beginners',
+                        title: 'پنجشنبه و جمعه‌ها | ۱۲:۰۰ تا ۱۳:۳۰ — سانس مبتدی‌ها (ماهان و دانیال)',
+                        dayName: 'پنجشنبه و جمعه',
+                        daysList: ['پنجشنبه', 'جمعه'],
+                        startHour: 12,
+                        startMin: 0,
+                        endTime: '13:30',
+                        hall: 'سالن ولیعصر (مبتدی‌ها)',
+                        coach: 'ماهان شاهیدی و دانیال جلیلی'
+                    }
+                ]
+            },
+            javid: {
+                id: 'javid',
+                name: 'آکادمی قهرمانان جاوید (زنجان)',
+                shortName: 'قهرمانان جاوید',
+                city: 'زنجان',
+                coachName: 'مهیاد کاظمی',
+                accent: 'emerald',
+                defaultFee: 1000000,
+                sessions: [
+                    {
+                        id: 'j_sun_azad',
+                        title: 'یکشنبه‌ها | ۱۸:۰۰ تا ۱۹:۳۰ — سالن دانشگاه آزاد سایت ما',
+                        dayName: 'یکشنبه',
+                        startHour: 18,
+                        startMin: 0,
+                        endTime: '19:30',
+                        hall: 'دانشگاه آزاد سایت ما',
+                        coach: 'مهیاد کاظمی'
+                    },
+                    {
+                        id: 'j_tue_azad',
+                        title: 'سه‌شنبه‌ها | ۱۸:۰۰ تا ۱۹:۳۰ — سالن دانشگاه آزاد سایت ما',
+                        dayName: 'سه‌شنبه',
+                        startHour: 18,
+                        startMin: 0,
+                        endTime: '19:30',
+                        hall: 'دانشگاه آزاد سایت ما',
+                        coach: 'مهیاد کاظمی'
+                    },
+                    {
+                        id: 'j_thu_1500_azad',
+                        title: 'پنجشنبه‌ها | ۱۵:۰۰ تا ۱۶:۳۰ — سالن دانشگاه آزاد سایت ما',
+                        dayName: 'پنجشنبه',
+                        startHour: 15,
+                        startMin: 0,
+                        endTime: '16:30',
+                        hall: 'دانشگاه آزاد سایت ما',
+                        coach: 'مهیاد کاظمی'
+                    },
+                    {
+                        id: 'j_thu_1630_azad',
+                        title: 'پنجشنبه‌ها | ۱۶:۳۰ تا ۱۸:۰۰ — سالن دانشگاه آزاد سایت ما',
+                        dayName: 'پنجشنبه',
+                        startHour: 16,
+                        startMin: 30,
+                        endTime: '18:00',
+                        hall: 'دانشگاه آزاد سایت ما',
+                        coach: 'مهیاد کاظمی'
+                    }
+                ]
+            }
+        };
+
+        const DEFAULT_COACHES = [
+            'مهیاد کاظمی',
+            'ماهان شاهیدی',
+            'دانیال جلیلی'
+        ];
+
+        /* =========================================================================
+           وضعیت سراسری اپلیکیشن (State)
+           ========================================================================= */
+        let state = {
+            selectedClub: null, // 'rushers' | 'javid' | null
+            activeTab: 'dashboard', // 'dashboard' | 'players' | 'attendance' | 'finance'
+            currentYear: '1405',
+            currentMonth: 'آذر',
+            attendanceDate: getTodayJalaliApprox(),
+            attendanceSessionFilter: 'all',
+            cancelledDates: {}, // { 'clubId_YYYY/MM/DD': { reason: 'تعطیلات رسمی' | 'مشکل / تعمیرات سالن' | 'اعزام به مسابقه' | 'سایر موارد', note: '' } }
+            playerSearch: '',
+            playerFilterStatus: 'all', // 'all' | 'active' | 'inactive' | 'debtor'
+            playerCategoryFilter: 'all', // 'all' | 'نونهال' | 'نوجوان' | 'جوان' | 'امید' | 'ملی / بزرگسال'
+            reportFromYear: '1405',
+            reportFromMonth: 'فروردین',
+            reportToYear: '1405',
+            reportToMonth: 'اسفند',
+            alarmEnabled: true,
+            alarmLeadMinutes: 60,
+            lastNotifiedKey: '',
+            coaches: [...DEFAULT_COACHES],
+            feeSchedules: {
+                rushers: { '1405-فروردین': 780000 },
+                javid: { '1405-فروردین': 1000000 }
+            },
+            players: [],
+            payments: [],
+            debts: [],
+            attendance: []
+        };
+
+        /* =========================================================================
+           توابع کمکی تاریخ، اعداد، ویرگول سه‌رقمی و ذخیره‌سازی
+           ========================================================================= */
+        function getTodayJalaliApprox() {
+            try {
+                const now = new Date();
+                const parts = new Intl.DateTimeFormat('fa-IR-u-nu-latn', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }).formatToParts(now);
+                const y = parts.find(p => p.type === 'year')?.value || '1405';
+                const m = parts.find(p => p.type === 'month')?.value || '09';
+                const d = parts.find(p => p.type === 'day')?.value || '15';
+                return `${y}/${m}/${d}`;
+            } catch (e) {
+                return '1405/09/24';
+            }
+        }
+
+        function getCurrentJalaliYearMonth() {
+            try {
+                const now = new Date();
+                const parts = new Intl.DateTimeFormat('fa-IR-u-nu-latn', {
+                    year: 'numeric',
+                    month: 'numeric'
+                }).formatToParts(now);
+                const y = parts.find(p => p.type === 'year')?.value || '1405';
+                const mIdx = parseInt(parts.find(p => p.type === 'month')?.value || '9', 10) - 1;
+                return {
+                    year: PERSIAN_YEARS.includes(y) ? y : '1405',
+                    month: PERSIAN_MONTHS[mIdx] || 'آذر'
+                };
+            } catch (e) {
+                return { year: '1405', month: 'آذر' };
+            }
+        }
+
+        function toEnglishDigits(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+        }
+
+        function parseFormattedNumber(val) {
+            const cleaned = toEnglishDigits(val).replace(/[^0-9]/g, '');
+            return cleaned ? parseInt(cleaned, 10) : 0;
+        }
+
+        function formatNumber(num) {
+            const n = Number(num) || 0;
+            return n.toLocaleString('en-US');
+        }
+
+        function formatMoneyInput(inputEl) {
+            const raw = parseFormattedNumber(inputEl.value);
+            inputEl.value = raw > 0 ? formatNumber(raw) : '';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function generateId(prefix = 'id') {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        function getMonthSortIndex(year, month) {
+            const y = parseInt(toEnglishDigits(year), 10) || 1405;
+            const m = PERSIAN_MONTHS.indexOf(month);
+            return y * 12 + (m >= 0 ? m : 0);
+        }
+
+        function getPlayerAgeCategory(birthDate) {
+            if (!birthDate) return 'ثبت نشده';
+            const cleaned = toEnglishDigits(birthDate).trim();
+            const yearStr = cleaned.split('/')[0];
+            const birthYear = parseInt(yearStr, 10);
+            if (!birthYear || birthYear < 1300 || birthYear > 1410) return 'ثبت نشده';
+
+            const currentYear = parseInt(toEnglishDigits(state.currentYear), 10) || 1405;
+            const age = currentYear - birthYear;
+
+            if (age <= 14) return 'نونهال';
+            if (age <= 16) return 'نوجوان';
+            if (age <= 18) return 'جوان';
+            if (age <= 21) return 'امید';
+            return 'ملی / بزرگسال';
+        }
+
+        function showToast(message, type = 'success') {
+            const root = document.getElementById('toast-root');
+            if (!root) return;
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                info: 'bg-slate-900/95 border-orange-500/50 text-orange-200'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-bold flex items-center justify-between gap-3 backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            root.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Save error:', e);
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        ...state,
+                        ...parsed,
+                        coaches: Array.isArray(parsed.coaches) && parsed.coaches.length ? parsed.coaches : [...DEFAULT_COACHES],
+                        feeSchedules: parsed.feeSchedules || state.feeSchedules,
+                        players: Array.isArray(parsed.players) ? parsed.players : [],
+                        payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+                        debts: Array.isArray(parsed.debts) ? parsed.debts : [],
+                        attendance: Array.isArray(parsed.attendance) ? parsed.attendance : [],
+                        cancelledDates: parsed.cancelledDates && typeof parsed.cancelledDates === 'object' ? parsed.cancelledDates : {}
+                    };
+                }
+            } catch (e) {
+                console.error('Load error:', e);
+            }
+        }
+
+        function getJalaliMonthLength(year, monthIdx) {
+            if (monthIdx < 6) return 31;
+            if (monthIdx < 11) return 30;
+            const y = parseInt(toEnglishDigits(year), 10) || 1405;
+            const mod = y % 33;
+            return [1, 5, 9, 13, 17, 22, 26, 30].includes(mod) ? 30 : 29;
+        }
+
+        function jalaliToGregorianDate(jy, jm, jd) {
+            let gy = (jy <= 979) ? 621 : 1600;
+            jy -= (jy <= 979) ? 0 : 979;
+            let days = (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + 78 + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+            gy += 400 * Math.floor(days / 146097);
+            days %= 146097;
+            if (days > 36524) {
+                gy += 100 * Math.floor(--days / 36524);
+                days %= 36524;
+                if (days >= 365) days++;
+            }
+            gy += 4 * Math.floor(days / 1461);
+            days %= 1461;
+            if (days > 365) {
+                gy += Math.floor((days - 1) / 365);
+                days = (days - 1) % 365;
+            }
+            let gd = days + 1;
+            const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            let gm = 0;
+            for (gm = 0; gm < 13 && gd > sal_a[gm]; gm++) {
+                gd -= sal_a[gm];
+            }
+            return new Date(gy, gm - 1, gd, 12, 0, 0);
+        }
+
+        function getPersianDayNameFromJalali(jalaliStr) {
+            const parts = toEnglishDigits(jalaliStr || '').split('/');
+            if (parts.length !== 3) return '';
+            const jy = parseInt(parts[0], 10);
+            const jm = parseInt(parts[1], 10);
+            const jd = parseInt(parts[2], 10);
+            if (!jy || !jm || !jd) return '';
+            const gDate = jalaliToGregorianDate(jy, jm, jd);
+            return JS_DAY_TO_FA[gDate.getDay()] || '';
+        }
+
+        function getSessionsForDayName(clubId, dayFa) {
+            const club = CLUBS[clubId];
+            if (!club || !dayFa) return [];
+            return club.sessions.filter(s => {
+                if (Array.isArray(s.daysList)) return s.daysList.includes(dayFa);
+                return s.dayName === dayFa;
+            });
+        }
+
+        function getCancelRecord(clubId, jalaliDate) {
+            return state.cancelledDates[`${clubId}_${jalaliDate}`] || null;
+        }
+
+        function buildParentDebtSmsText(player, fin) {
+            const club = CLUBS[player.clubId];
+            const clubTitle = club ? club.name : 'آکادمی بسکتبال';
+            const rangePart = fin.debtRangeText ? ` (${fin.debtRangeText})` : '';
+            return `سلام ولی محترم ${player.name}\nبا احترام، مانده شهریه / بدهی فرزندتان در ${clubTitle}${rangePart} مبلغ ${formatNumber(fin.totalDebt)} تومان می‌باشد.\nلطفاً جهت تسویه اقدام فرمایید.\nبا تشکر - کادر مربیگری ${club?.shortName || ''}`;
+        }
+
+        function copyTextToClipboard(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('متن پیامک در حافظه کپی شد', 'success');
+            } catch (e) {
+                showToast('امکان کپی خودکار نبود؛ متن را انتخاب و کپی کنید', 'info');
+            }
+            ta.remove();
+        }
+
+        function seedDemoPlayersIfEmpty() {
+            if (state.players.length > 0) return;
+
+            const monthsFromFarvardin = {
+                '1405-فروردین': true, '1405-اردیبهشت': true, '1405-خرداد': true,
+                '1405-تیر': true, '1405-مرداد': true, '1405-شهریور': true,
+                '1405-مهر': true, '1405-آبان': true, '1405-آذر': true
+            };
+            const monthsFromMehr = {
+                '1405-مهر': true, '1405-آبان': true, '1405-آذر': true
+            };
+
+            state.players = [
+                {
+                    id: 'p_demo_1',
+                    clubId: 'rushers',
+                    name: 'امیرعلی محمدی',
+                    nationalCode: '4271234567',
+                    birthDate: '1389/04/15',
+                    jerseyNumber: '10',
+                    phone: '09123456789',
+                    joinedDate: '1404/06/01',
+                    sessionIds: ['r_mon_amini', 'r_thu_fri_valiasr'],
+                    activeMonths: { ...monthsFromFarvardin },
+                    notes: 'گارد راس - خوش‌حساب و منظم'
+                },
+                {
+                    id: 'p_demo_2',
+                    clubId: 'rushers',
+                    name: 'آراد حسینی',
+                    nationalCode: '4279876543',
+                    birthDate: '1392/08/22',
+                    jerseyNumber: '7',
+                    phone: '09198765432',
+                    joinedDate: '1405/01/10',
+                    sessionIds: ['r_thu_fri_beginners'],
+                    activeMonths: { ...monthsFromFarvardin },
+                    notes: 'سانس مبتدی‌ها - بدهکار از اردیبهشت'
+                },
+                {
+                    id: 'p_demo_3',
+                    clubId: 'rushers',
+                    name: 'پارسا رضایی',
+                    nationalCode: '4274455667',
+                    birthDate: '1390/02/11',
+                    jerseyNumber: '14',
+                    phone: '09124455667',
+                    joinedDate: '1404/11/15',
+                    sessionIds: ['r_fri_amini_abhar'],
+                    activeMonths: { ...monthsFromMehr },
+                    notes: 'سانس ابهر - مهر را داده، آبان و آذر بدهکار'
+                },
+                {
+                    id: 'p_demo_4',
+                    clubId: 'rushers',
+                    name: 'رادین سلیمانی',
+                    nationalCode: '4273322110',
+                    birthDate: '1387/09/18',
+                    jerseyNumber: '21',
+                    phone: '09123322110',
+                    joinedDate: '1404/03/01',
+                    sessionIds: ['r_mon_amini'],
+                    activeMonths: { ...monthsFromFarvardin },
+                    notes: 'رده جوان - دارای هزینه اسنپ مسابقه'
+                },
+                {
+                    id: 'p_demo_5',
+                    clubId: 'rushers',
+                    name: 'کیان مرادی',
+                    nationalCode: '4278899001',
+                    birthDate: '1384/05/03',
+                    jerseyNumber: '4',
+                    phone: '09128899001',
+                    joinedDate: '1403/07/01',
+                    sessionIds: ['r_thu_fri_valiasr'],
+                    activeMonths: { ...monthsFromFarvardin },
+                    notes: 'رده امید - پرداخت کامل'
+                },
+                {
+                    id: 'p_demo_6',
+                    clubId: 'rushers',
+                    name: 'ماهان اکبری',
+                    nationalCode: '4276655443',
+                    birthDate: '1393/11/25',
+                    jerseyNumber: '12',
+                    phone: '09126655443',
+                    joinedDate: '1405/07/01',
+                    sessionIds: ['r_thu_fri_beginners'],
+                    activeMonths: { ...monthsFromMehr },
+                    notes: 'رده نونهال'
+                },
+                {
+                    id: 'p_demo_7',
+                    clubId: 'javid',
+                    name: 'سینا کریمی',
+                    nationalCode: '4281122334',
+                    birthDate: '1388/11/05',
+                    jerseyNumber: '23',
+                    phone: '09121112233',
+                    joinedDate: '1404/01/15',
+                    sessionIds: ['j_sun_azad', 'j_tue_azad'],
+                    activeMonths: { ...monthsFromFarvardin },
+                    notes: 'بازیکن باسابقه زنجان - تسویه کامل'
+                },
+                {
+                    id: 'p_demo_8',
+                    clubId: 'javid',
+                    name: 'ایلیا نوری',
+                    nationalCode: '4285566778',
+                    birthDate: '1391/06/14',
+                    jerseyNumber: '8',
+                    phone: '09125566778',
+                    joinedDate: '1405/01/05',
+                    sessionIds: ['j_thu_1500_azad'],
+                    activeMonths: { ...monthsFromFarvardin },
+                    notes: 'فروردین پرداخت شده، اردیبهشت به بعد بدهکار'
+                },
+                {
+                    id: 'p_demo_9',
+                    clubId: 'javid',
+                    name: 'طاها قاسمی',
+                    nationalCode: '4289900112',
+                    birthDate: '1382/03/29',
+                    jerseyNumber: '15',
+                    phone: '09129900112',
+                    joinedDate: '1403/04/10',
+                    sessionIds: ['j_thu_1630_azad'],
+                    activeMonths: { ...monthsFromMehr },
+                    notes: 'رده ملی / بزرگسال - بدهی هزینه اسنپ اعزام'
+                },
+                {
+                    id: 'p_demo_10',
+                    clubId: 'javid',
+                    name: 'بردیا جعفری',
+                    nationalCode: '4287744119',
+                    birthDate: '1389/12/19',
+                    jerseyNumber: '33',
+                    phone: '09127744119',
+                    joinedDate: '1405/07/01',
+                    sessionIds: ['j_sun_azad'],
+                    activeMonths: { ...monthsFromMehr },
+                    notes: 'رده نوجوان - مهر تسویه، آبان و آذر بدهکار'
+                }
+            ];
+
+            // ثبت واریزی‌های نمونه برای تست دقیق
+            const allMonths = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر'];
+            allMonths.forEach((m, i) => {
+                // امیرعلی (راشرز) و کیان (راشرز) کل سال را پرداخت کرده‌اند
+                state.payments.push({
+                    id: `pay_seed_1_${i}`, clubId: 'rushers', playerId: 'p_demo_1',
+                    year: '1405', month: m, amount: 780000, method: 'کارت‌به‌کارت', receiver: 'مهیاد کاظمی', date: `1405/0${Math.min(9, i + 1)}/05`
+                });
+                state.payments.push({
+                    id: `pay_seed_5_${i}`, clubId: 'rushers', playerId: 'p_demo_5',
+                    year: '1405', month: m, amount: 780000, method: 'نقدی', receiver: 'ماهان شاهیدی', date: `1405/0${Math.min(9, i + 1)}/04`
+                });
+                // سینا کریمی (قهرمانان جاوید) کل سال را پرداخت کرده
+                state.payments.push({
+                    id: `pay_seed_7_${i}`, clubId: 'javid', playerId: 'p_demo_7',
+                    year: '1405', month: m, amount: 1000000, method: 'کارت‌به‌کارت', receiver: 'مهیاد کاظمی', date: `1405/0${Math.min(9, i + 1)}/03`
+                });
+            });
+
+            // آراد (راشرز) و ایلیا (جاوید) فقط فروردین را داده‌اند و از اردیبهشت بدهکارند
+            state.payments.push({
+                id: 'pay_seed_2_far', clubId: 'rushers', playerId: 'p_demo_2',
+                year: '1405', month: 'فروردین', amount: 780000, method: 'کارت‌به‌کارت', receiver: 'دانیال جلیلی', date: '1405/01/12'
+            });
+            state.payments.push({
+                id: 'pay_seed_8_far', clubId: 'javid', playerId: 'p_demo_8',
+                year: '1405', month: 'فروردین', amount: 1000000, method: 'کارت‌به‌کارت', receiver: 'مهیاد کاظمی', date: '1405/01/10'
+            });
+
+            // پارسا (راشرز) و بردیا (جاوید) مهر را داده‌اند
+            state.payments.push({
+                id: 'pay_seed_3_mehr', clubId: 'rushers', playerId: 'p_demo_3',
+                year: '1405', month: 'مهر', amount: 780000, method: 'نقدی', receiver: 'مهیاد کاظمی', date: '1405/07/08'
+            });
+            state.payments.push({
+                id: 'pay_seed_10_mehr', clubId: 'javid', playerId: 'p_demo_10',
+                year: '1405', month: 'مهر', amount: 1000000, method: 'کارت‌به‌کارت', receiver: 'مهیاد کاظمی', date: '1405/07/06'
+            });
+
+            // ثبت بدهی هزینه اسنپ برای رادین (راشرز) و طاها (جاوید)
+            state.debts.push(
+                {
+                    id: 'debt_seed_snap_1', clubId: 'rushers', playerId: 'p_demo_4',
+                    title: 'هزینه اسنپ اعزام به مسابقه', year: '1405', month: 'آبان', amount: 180000, date: '1405/08/18'
+                },
+                {
+                    id: 'debt_seed_snap_2', clubId: 'javid', playerId: 'p_demo_9',
+                    title: 'هزینه اسنپ رفت‌وآمد سالن', year: '1405', month: 'آذر', amount: 220000, date: '1405/09/10'
+                }
+            );
+
+            // ثبت چند سابقه حضور و غیاب نمونه برای محاسبه خودکار امتیاز انضباطی
+            state.attendance.push(
+                { id: 'att_s1', clubId: 'rushers', playerId: 'p_demo_1', date: '1405/09/10', year: '1405', month: 'آذر', status: 'present' },
+                { id: 'att_s2', clubId: 'rushers', playerId: 'p_demo_1', date: '1405/09/14', year: '1405', month: 'آذر', status: 'present' },
+                { id: 'att_s3', clubId: 'rushers', playerId: 'p_demo_5', date: '1405/09/14', year: '1405', month: 'آذر', status: 'present' },
+                { id: 'att_s4', clubId: 'rushers', playerId: 'p_demo_2', date: '1405/09/14', year: '1405', month: 'آذر', status: 'late' },
+                { id: 'att_s5', clubId: 'javid', playerId: 'p_demo_7', date: '1405/09/11', year: '1405', month: 'آذر', status: 'present' },
+                { id: 'att_s6', clubId: 'javid', playerId: 'p_demo_7', date: '1405/09/13', year: '1405', month: 'آذر', status: 'present' },
+                { id: 'att_s7', clubId: 'javid', playerId: 'p_demo_8', date: '1405/09/13', year: '1405', month: 'آذر', status: 'absent' }
+            );
+
+            saveState();
+        }
+
+        /* =========================================================================
+           منطق محاسبات مالی، تعرفه ماهانه، بدهی‌ها و امتیازدهی خودکار رفتاری
+           ========================================================================= */
+        function getPlayerBehaviorScore(player) {
+            const fin = getPlayerFinancialSummary(player);
+            const playerAtt = state.attendance.filter(a => a.playerId === player.id);
+
+            const presentCount = playerAtt.filter(a => a.status === 'present').length;
+            const lateCount = playerAtt.filter(a => a.status === 'late').length;
+            const absentCount = playerAtt.filter(a => a.status === 'absent').length;
+
+            // امتیاز مالی: پایه ۵۰ امتیاز + ۱۰ امتیاز به ازای هر پرداخت ثبت‌شده - جریمه بابت تعداد ماه‌های بدهکاری
+            const paymentBonus = fin.payments.length * 10;
+            const debtPenalty = fin.unpaidItems.length * 12;
+            const clearedBonus = fin.totalDebt === 0 && fin.totalPaid > 0 ? 25 : 0;
+
+            // امتیاز انضباطی حضور و غیاب: هر حضور +۸ امتیاز، هر تاخیر -۳ امتیاز، هر غیبت -۶ امتیاز
+            const attendanceScore = (presentCount * 8) - (lateCount * 3) - (absentCount * 6);
+
+            const totalScore = Math.max(0, 50 + paymentBonus + clearedBonus - debtPenalty + attendanceScore);
+
+            return {
+                totalScore,
+                presentCount,
+                lateCount,
+                absentCount,
+                paymentBonus,
+                clearedBonus,
+                debtPenalty,
+                isGoodBehavior: fin.totalDebt === 0 && absentCount === 0
+            };
+        }
+
+        function getFeeForMonth(clubId, year, month) {
+            const club = CLUBS[clubId];
+            const key = `${year}-${month}`;
+            const clubSchedule = state.feeSchedules[clubId] || {};
+            if (clubSchedule[key] !== undefined && clubSchedule[key] > 0) {
+                return clubSchedule[key];
+            }
+            // اگر برای این ماه نرخ ثبت نشده بود، نزدیک‌ترین نرخ قبلی ثبت‌شده را پیدا کن
+            const targetIdx = getMonthSortIndex(year, month);
+            let bestFee = club ? club.defaultFee : 900000;
+            let bestIdx = -1;
+            Object.entries(clubSchedule).forEach(([k, val]) => {
+                const [y, m] = k.split('-');
+                const idx = getMonthSortIndex(y, m);
+                if (idx <= targetIdx && idx > bestIdx && val > 0) {
+                    bestIdx = idx;
+                    bestFee = val;
+                }
+            });
+            return bestFee;
+        }
+
+        function isPlayerActiveInMonth(player, year, month) {
+            if (!player.activeMonths) return true;
+            const key = `${year}-${month}`;
+            if (player.activeMonths[key] === undefined) return false;
+            return Boolean(player.activeMonths[key]);
+        }
+
+        function getPlayerSessionTitles(player, clubId) {
+            const club = CLUBS[clubId];
+            if (!club) return [];
+            const ids = Array.isArray(player.sessionIds)
+                ? player.sessionIds
+                : (player.sessionId ? [player.sessionId] : []);
+            return ids
+                .map(id => club.sessions.find(s => s.id === id))
+                .filter(Boolean);
+        }
+
+        function getPlayerFinancialSummary(player) {
+            const clubId = player.clubId;
+            const playerPayments = state.payments.filter(p => p.playerId === player.id);
+            const playerManualDebts = state.debts.filter(d => d.playerId === player.id);
+
+            // جمع کل واریزی‌های ثبت‌شده برای بازیکن
+            const totalPaid = playerPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+
+            // محاسبه بدهی‌های ماهانه بر اساس ماه‌هایی که بازیکن تیک فعال داشته است
+            const monthlyCharges = [];
+            const activeMonthsMap = player.activeMonths || {};
+            Object.entries(activeMonthsMap).forEach(([ymKey, isActive]) => {
+                if (!isActive) return;
+                const [y, m] = ymKey.split('-');
+                const fee = getFeeForMonth(clubId, y, m);
+                monthlyCharges.push({
+                    type: 'monthly',
+                    year: y,
+                    month: m,
+                    sortIdx: getMonthSortIndex(y, m),
+                    title: `شهریه ${m} ${y}`,
+                    amount: fee
+                });
+            });
+
+            // بدهی‌های دستی ثبت‌شده (بدهی از قبل، لباس، بیمه، جلسه خصوصی و...)
+            const extraCharges = playerManualDebts.map(d => ({
+                type: 'manual',
+                id: d.id,
+                year: d.year || state.currentYear,
+                month: d.month || state.currentMonth,
+                sortIdx: getMonthSortIndex(d.year || state.currentYear, d.month || state.currentMonth),
+                title: d.title || 'بدهی ثبت‌شده',
+                amount: Number(d.amount) || 0,
+                date: d.date || ''
+            }));
+
+            const allCharges = [...monthlyCharges, ...extraCharges].sort((a, b) => a.sortIdx - b.sortIdx);
+            const totalCharges = allCharges.reduce((sum, c) => sum + c.amount, 0);
+
+            // تخصیص واریزی‌ها به قدیمی‌ترین بدهی‌ها برای مشخص کردن دقیق بازه بدهکاری
+            let remainingPaid = totalPaid;
+            const unpaidItems = [];
+            allCharges.forEach(item => {
+                if (remainingPaid >= item.amount) {
+                    remainingPaid -= item.amount;
+                } else {
+                    const unpaidAmount = item.amount - remainingPaid;
+                    remainingPaid = 0;
+                    unpaidItems.push({
+                        ...item,
+                        unpaidAmount
+                    });
+                }
+            });
+
+            const totalDebt = Math.max(0, totalCharges - totalPaid);
+            const creditBalance = Math.max(0, totalPaid - totalCharges);
+
+            let debtRangeText = '';
+            if (unpaidItems.length === 1) {
+                debtRangeText = `از ${unpaidItems[0].month} ${unpaidItems[0].year}`;
+            } else if (unpaidItems.length > 1) {
+                const first = unpaidItems[0];
+                const last = unpaidItems[unpaidItems.length - 1];
+                debtRangeText = `از ${first.month} ${first.year} تا ${last.month} ${last.year}`;
+            }
+
+            return {
+                totalPaid,
+                totalCharges,
+                totalDebt,
+                creditBalance,
+                unpaidItems,
+                debtRangeText,
+                payments: playerPayments,
+                manualDebts: playerManualDebts
+            };
+        }
+
+        /* =========================================================================
+           سیستم هشدار و آلارم هوشمند قبل از شروع سانس‌های امروز
+           ========================================================================= */
+        function getTodaySessionsForClub(clubId) {
+            const club = CLUBS[clubId];
+            if (!club) return [];
+            const now = new Date();
+            const todayFa = JS_DAY_TO_FA[now.getDay()];
+            return club.sessions.filter(s => {
+                if (Array.isArray(s.daysList)) {
+                    return s.daysList.includes(todayFa);
+                }
+                return s.dayName === todayFa;
+            });
+        }
+
+        function getUpcomingAlarmInfo(clubId) {
+            const todaySessions = getTodaySessionsForClub(clubId);
+            if (!todaySessions.length) return null;
+
+            const now = new Date();
+            const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+            // پیدا کردن نزدیک‌ترین سانس امروز که هنوز تمام نشده یا به زودی شروع می‌شود
+            for (const s of todaySessions) {
+                const startMins = s.startHour * 60 + s.startMin;
+                const diff = startMins - nowMinutes;
+                if (diff >= -30) {
+                    return {
+                        session: s,
+                        diffMinutes: diff,
+                        isSoon: diff > 0 && diff <= state.alarmLeadMinutes,
+                        isNow: diff <= 0 && diff >= -30
+                    };
+                }
+            }
+            return {
+                session: todaySessions[0],
+                diffMinutes: null,
+                isSoon: false,
+                isNow: false
+            };
+        }
+
+        function playAlarmBeep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.frequency.setValueAtTime(1046.5, ctx.currentTime + 0.18);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.5);
+            } catch (e) {
+                // نادیده گرفتن محدودیت پخش خودکار صدا در مرورگر
+            }
+        }
+
+        function requestNotificationPermissionAndTest() {
+            playAlarmBeep();
+            if ('Notification' in window) {
+                Notification.requestPermission().then(perm => {
+                    if (perm === 'granted') {
+                        new Notification('آکادمی بسکتبال راشرز و قهرمانان جاوید', {
+                            body: 'یادآور هوشمند سانس‌های تمرینی با موفقیت فعال شد!'
+                        });
+                        showToast('آلارم و نوتیفیکیشن سانس‌ها فعال شد', 'success');
+                    } else {
+                        showToast('صدای یادآور تست شد (دسترسی نوتیفیکیشن مرورگر بسته است)', 'info');
+                    }
+                });
+            } else {
+                showToast('یادآور داخلی برنامه فعال است', 'success');
+            }
+        }
+
+        function checkSessionAlarms() {
+            if (!state.selectedClub || !state.alarmEnabled) return;
+            const info = getUpcomingAlarmInfo(state.selectedClub);
+            if (!info || !info.isSoon) return;
+
+            const todayStr = getTodayJalaliApprox();
+            const notifyKey = `${todayStr}_${info.session.id}`;
+            if (state.lastNotifiedKey === notifyKey) return;
+
+            state.lastNotifiedKey = notifyKey;
+            saveState();
+            playAlarmBeep();
+            const msg = `⏰ یادآور تمرین (${info.diffMinutes} دقیقه دیگر): ${info.session.title}`;
+            showToast(msg, 'info');
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('یادآور شروع سانس تمرین 🏀', {
+                    body: msg
+                });
+            }
+        }
+
+        /* =========================================================================
+           اکشن‌های مدیریتی (انتخاب باشگاه، ثبت/ویرایش بازیکن، مالی، مربیان، ریست)
+           ========================================================================= */
+        function selectClub(clubId) {
+            state.selectedClub = clubId;
+            state.activeTab = 'dashboard';
+            state.attendanceSessionFilter = 'all';
+            saveState();
+            render();
+            checkSessionAlarms();
+        }
+
+        function switchClubHome() {
+            state.selectedClub = null;
+            saveState();
+            render();
+        }
+
+        function setTab(tab) {
+            state.activeTab = tab;
+            saveState();
+            render();
+        }
+
+        function changeCurrentPeriod(year, month) {
+            state.currentYear = year;
+            state.currentMonth = month;
+            saveState();
+            render();
+        }
+
+        function togglePlayerMonthActive(playerId) {
+            const player = state.players.find(p => p.id === playerId);
+            if (!player) return;
+            if (!player.activeMonths) player.activeMonths = {};
+            const key = `${state.currentYear}-${state.currentMonth}`;
+            player.activeMonths[key] = !player.activeMonths[key];
+            saveState();
+            render();
+        }
+
+        function activateAllPlayersForCurrentMonth() {
+            const key = `${state.currentYear}-${state.currentMonth}`;
+            state.players
+                .filter(p => p.clubId === state.selectedClub)
+                .forEach(p => {
+                    if (!p.activeMonths) p.activeMonths = {};
+                    p.activeMonths[key] = true;
+                });
+            saveState();
+            render();
+            showToast(`همه بازیکنان برای ${state.currentMonth} ${state.currentYear} فعال شدند`, 'success');
+        }
+
+        function toggleAttendance(playerId, status) {
+            const clubId = state.selectedClub;
+            const date = state.attendanceDate;
+            const existingIdx = state.attendance.findIndex(
+                a => a.clubId === clubId && a.playerId === playerId && a.date === date
+            );
+            if (existingIdx >= 0) {
+                if (state.attendance[existingIdx].status === status) {
+                    state.attendance.splice(existingIdx, 1);
+                } else {
+                    state.attendance[existingIdx].status = status;
+                }
+            } else {
+                state.attendance.push({
+                    id: generateId('att'),
+                    clubId,
+                    playerId,
+                    date,
+                    year: state.currentYear,
+                    month: state.currentMonth,
+                    status
+                });
+            }
+            saveState();
+            render();
+        }
+
+        function exportBackupJson() {
+            const dataStr = JSON.stringify(state, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rushers-javid-backup-${getTodayJalaliApprox().replace(/\//g, '-')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('فایل پشتیبان ذخیره شد', 'success');
+        }
+
+        function importBackupJson(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.players)) {
+                        state = {
+                            ...state,
+                            ...imported,
+                            coaches: Array.isArray(imported.coaches) && imported.coaches.length ? imported.coaches : [...DEFAULT_COACHES]
+                        };
+                        saveState();
+                        render();
+                        showToast('اطلاعات با موفقیت بازیابی شد', 'success');
+                    } else {
+                        showToast('فایل انتخاب‌شده معتبر نیست', 'error');
+                    }
+                } catch (err) {
+                    showToast('خطا در خواندن فایل پشتیبان', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /* =========================================================================
+           مودال‌ها (ثبت/ویرایش بازیکن، پروفایل بازیکن، واریز/بدهی، مربیان، ریست)
+           ========================================================================= */
+        function closeModal() {
+            document.getElementById('modal-root').innerHTML = '';
+        }
+
+        function renderJalaliDatePickerSelects(prefix, currentVal, minYear = 1365, maxYear = 1407) {
+            const cleaned = toEnglishDigits(currentVal || '');
+            const parts = cleaned.split('/');
+            const selY = parts[0] || '';
+            const selM = parts[1] || '';
+            const selD = parts[2] || '';
+
+            const years = [];
+            for (let y = maxYear; y >= minYear; y--) years.push(String(y));
+
+            return `
+                <div class="grid grid-cols-3 gap-1.5" dir="ltr">
+                    <select id="${prefix}_y" class="px-2 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white text-center">
+                        <option value="">سال</option>
+                        ${years.map(y => `<option value="${y}" ${selY === y ? 'selected' : ''}>${y}</option>`).join('')}
+                    </select>
+                    <select id="${prefix}_m" class="px-2 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white text-center">
+                        <option value="">ماه</option>
+                        ${Array.from({ length: 12 }, (_, idx) => {
+                            const val = String(idx + 1).padStart(2, '0');
+                            return `<option value="${val}" ${selM === val ? 'selected' : ''}>${val} (${PERSIAN_MONTHS[idx]})</option>`;
+                        }).join('')}
+                    </select>
+                    <select id="${prefix}_d" class="px-2 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white text-center">
+                        <option value="">روز</option>
+                        ${Array.from({ length: 31 }, (_, idx) => {
+                            const val = String(idx + 1).padStart(2, '0');
+                            return `<option value="${val}" ${selD === val ? 'selected' : ''}>${val}</option>`;
+                        }).join('')}
+                    </select>
+                </div>
+            `;
+        }
+
+        function readJalaliDatePickerValue(prefix) {
+            const y = document.getElementById(`${prefix}_y`)?.value || '';
+            const m = document.getElementById(`${prefix}_m`)?.value || '';
+            const d = document.getElementById(`${prefix}_d`)?.value || '';
+            if (!y || !m || !d) return '';
+            return `${y}/${m}/${d}`;
+        }
+
+        function openPlayerFormModal(playerId = null) {
+            const club = CLUBS[state.selectedClub];
+            if (!club) return;
+            const player = playerId ? state.players.find(p => p.id === playerId) : null;
+            const selectedSessions = player
+                ? (Array.isArray(player.sessionIds) ? player.sessionIds : (player.sessionId ? [player.sessionId] : []))
+                : [club.sessions[0]?.id].filter(Boolean);
+
+            const sessionsCheckboxes = club.sessions.map(s => {
+                const checked = selectedSessions.includes(s.id) ? 'checked' : '';
+                return `
+                    <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-orange-500/50 cursor-pointer transition">
+                        <input type="checkbox" name="sessionIds" value="${s.id}" ${checked}
+                            class="mt-1 w-4 h-4 accent-orange-500 rounded cursor-pointer">
+                        <div class="text-xs leading-relaxed">
+                            <div class="font-bold text-slate-100">${escapeHtml(s.title)}</div>
+                            <div class="text-slate-400 text-[11px] mt-0.5">مربی: ${escapeHtml(s.coach)}</div>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <div class="bg-slate-950 border border-slate-800 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
+                        <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                            <h3 class="text-base sm:text-lg font-black text-white">
+                                ${player ? '✏️ ویرایش مشخصات بازیکن' : '➕ ثبت بازیکن جدید'}
+                            </h3>
+                            <button onclick="closeModal()" class="w-9 h-9 rounded-xl bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+                        </div>
+
+                        <form onsubmit="savePlayerForm(event, '${player ? player.id : ''}')" class="space-y-4 mt-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">نام و نام خانوادگی *</label>
+                                    <input type="text" id="pf_name" required value="${escapeHtml(player?.name || '')}" placeholder="مثلاً: امیرعلی محمدی"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white focus:outline-none focus:border-orange-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">کد ملی (عددی)</label>
+                                    <input type="tel" id="pf_nationalCode" inputmode="numeric" pattern="[0-9]*" maxlength="10"
+                                        oninput="this.value = toEnglishDigits(this.value).replace(/[^0-9]/g, '')"
+                                        value="${escapeHtml(toEnglishDigits(player?.nationalCode || ''))}" placeholder="4270000000" dir="ltr"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white text-left focus:outline-none focus:border-orange-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">تاریخ تولد (انتخاب تقویمی)</label>
+                                    ${renderJalaliDatePickerSelects('pf_birth', player?.birthDate || '', 1365, 1403)}
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">تاریخ عضویت (انتخاب تقویمی)</label>
+                                    ${renderJalaliDatePickerSelects('pf_joined', player?.joinedDate || getTodayJalaliApprox(), 1398, 1407)}
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">شماره پیراهن</label>
+                                    <input type="tel" id="pf_jersey" inputmode="numeric" pattern="[0-9]*"
+                                        oninput="this.value = toEnglishDigits(this.value).replace(/[^0-9]/g, '')"
+                                        value="${escapeHtml(toEnglishDigits(player?.jerseyNumber || ''))}" placeholder="10" dir="ltr"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white text-left focus:outline-none focus:border-orange-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">شماره تماس بازیکن / ولی</label>
+                                    <input type="tel" id="pf_phone" inputmode="numeric"
+                                        oninput="this.value = toEnglishDigits(this.value).replace(/[^0-9]/g, '')"
+                                        value="${escapeHtml(toEnglishDigits(player?.phone || ''))}" placeholder="09120000000" dir="ltr"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white text-left focus:outline-none focus:border-orange-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-orange-400 mb-2">انتخاب سانس‌های تمرینی (امکان انتخاب چند سانس با تیک):</label>
+                                <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                    ${sessionsCheckboxes}
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1.5">توضیحات / پست بازی</label>
+                                <input type="text" id="pf_notes" value="${escapeHtml(player?.notes || '')}" placeholder="مثلاً: پست فوروارد..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white focus:outline-none focus:border-orange-500">
+                            </div>
+
+                            <div class="flex items-center gap-3 pt-3 border-t border-slate-800">
+                                <button type="submit" class="flex-1 py-3 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white font-black text-sm shadow-lg transition">
+                                    ${player ? 'ذخیره تغییرات' : 'ثبت بازیکن'}
+                                </button>
+                                <button type="button" onclick="closeModal()" class="px-5 py-3 rounded-2xl bg-slate-900 text-slate-300 font-bold text-sm">
+                                    انصراف
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function savePlayerForm(event, playerId) {
+            event.preventDefault();
+            const name = document.getElementById('pf_name').value.trim();
+            if (!name) return;
+
+            const nationalCode = toEnglishDigits(document.getElementById('pf_nationalCode').value.trim()).replace(/[^0-9]/g, '');
+            const birthDate = readJalaliDatePickerValue('pf_birth');
+            const jerseyNumber = toEnglishDigits(document.getElementById('pf_jersey').value.trim()).replace(/[^0-9]/g, '');
+            const joinedDate = readJalaliDatePickerValue('pf_joined') || getTodayJalaliApprox();
+            const phone = toEnglishDigits(document.getElementById('pf_phone').value.trim()).replace(/[^0-9]/g, '');
+            const notes = document.getElementById('pf_notes').value.trim();
+
+            const checkedSessions = Array.from(document.querySelectorAll('input[name="sessionIds"]:checked')).map(el => el.value);
+            if (checkedSessions.length === 0) {
+                showToast('لطفاً حداقل یک سانس تمرینی را تیک بزنید', 'error');
+                return;
+            }
+
+            if (playerId) {
+                const idx = state.players.findIndex(p => p.id === playerId);
+                if (idx >= 0) {
+                    state.players[idx] = {
+                        ...state.players[idx],
+                        name,
+                        nationalCode,
+                        birthDate,
+                        jerseyNumber,
+                        joinedDate,
+                        phone,
+                        notes,
+                        sessionIds: checkedSessions
+                    };
+                    showToast('اطلاعات بازیکن به‌روزرسانی شد', 'success');
+                }
+            } else {
+                const ymKey = `${state.currentYear}-${state.currentMonth}`;
+                state.players.unshift({
+                    id: generateId('player'),
+                    clubId: state.selectedClub,
+                    name,
+                    nationalCode,
+                    birthDate,
+                    jerseyNumber,
+                    joinedDate,
+                    phone,
+                    notes,
+                    sessionIds: checkedSessions,
+                    activeMonths: { [ymKey]: true }
+                });
+                showToast('بازیکن جدید با موفقیت ثبت شد', 'success');
+            }
+
+            saveState();
+            closeModal();
+            render();
+        }
+
+        function deleteSinglePlayer(playerId) {
+            const player = state.players.find(p => p.id === playerId);
+            if (!player) return;
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div class="bg-slate-950 border border-rose-500/40 w-full max-w-sm rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center mx-auto text-2xl">🗑️</div>
+                        <h3 class="text-base font-black text-white">حذف کامل ${escapeHtml(player.name)}؟</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">اگر بازیکن فقط این ماه تمرین نمی‌آید، کافیست تیک فعال بودن او را در ماه جاری بردارید تا سابقه‌اش حفظ شود.</p>
+                        <div class="flex gap-2 pt-2">
+                            <button onclick="confirmDeletePlayer('${player.id}')" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">بله، حذف شود</button>
+                            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-slate-300 font-bold text-xs">انصراف</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function confirmDeletePlayer(playerId) {
+            state.players = state.players.filter(p => p.id !== playerId);
+            state.payments = state.payments.filter(p => p.playerId !== playerId);
+            state.debts = state.debts.filter(d => d.playerId !== playerId);
+            state.attendance = state.attendance.filter(a => a.playerId !== playerId);
+            saveState();
+            closeModal();
+            render();
+            showToast('بازیکن از لیست حذف شد', 'info');
+        }
+
+        function openPlayerProfileModal(playerId) {
+            const player = state.players.find(p => p.id === playerId);
+            if (!player) return;
+            const fin = getPlayerFinancialSummary(player);
+            const beh = getPlayerBehaviorScore(player);
+            const sessions = getPlayerSessionTitles(player, player.clubId);
+            const isActiveNow = isPlayerActiveInMonth(player, state.currentYear, state.currentMonth);
+
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <div class="bg-slate-950 border border-slate-800 w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-5">
+                        <!-- هدر پروفایل -->
+                        <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-800">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-lg font-black text-orange-400">
+                                    #${escapeHtml(player.jerseyNumber || '0')}
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-black text-white">${escapeHtml(player.name)}</h3>
+                                    <div class="flex flex-wrap items-center gap-2 mt-1">
+                                        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${isActiveNow ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+                                            ${isActiveNow ? `فعال در ${state.currentMonth}` : `غیرفعال در ${state.currentMonth}`}
+                                        </span>
+                                        <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-[11px] font-bold">
+                                            🏆 ${formatNumber(beh.totalScore)} امتیاز رفتاری
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="closeModal()" class="w-9 h-9 rounded-xl bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+                        </div>
+
+                        <!-- بخش اول: مشخصات فردی و سانس‌ها -->
+                        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-black text-orange-400">📋 مشخصات فردی و تمرینی</h4>
+                                <button onclick="openPlayerFormModal('${player.id}')" class="text-xs font-bold text-sky-400 hover:underline">✏️ ویرایش مشخصات</button>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                                <div class="bg-slate-950/70 p-2.5 rounded-xl">
+                                    <span class="text-slate-400 block text-[11px]">تاریخ تولد / رده سنی</span>
+                                    <span class="font-bold text-white mt-0.5 block">${escapeHtml(player.birthDate || 'ثبت نشده')} <span class="text-orange-400">(${getPlayerAgeCategory(player.birthDate)})</span></span>
+                                </div>
+                                <div class="bg-slate-950/70 p-2.5 rounded-xl">
+                                    <span class="text-slate-400 block text-[11px]">کد ملی</span>
+                                    <span class="font-bold text-white mt-0.5 block" dir="ltr">${escapeHtml(player.nationalCode || 'ثبت نشده')}</span>
+                                </div>
+                                <div class="bg-slate-950/70 p-2.5 rounded-xl">
+                                    <span class="text-slate-400 block text-[11px]">تاریخ عضویت (قدمت)</span>
+                                    <span class="font-bold text-white mt-0.5 block">${escapeHtml(player.joinedDate || 'ثبت نشده')}</span>
+                                </div>
+                                <div class="bg-slate-950/70 p-2.5 rounded-xl">
+                                    <span class="text-slate-400 block text-[11px]">شماره تماس</span>
+                                    <span class="font-bold text-white mt-0.5 block" dir="ltr">${escapeHtml(player.phone || 'ثبت نشده')}</span>
+                                </div>
+                                <div class="bg-slate-950/70 p-2.5 rounded-xl col-span-2">
+                                    <span class="text-slate-400 block text-[11px]">توضیحات</span>
+                                    <span class="font-bold text-slate-200 mt-0.5 block">${escapeHtml(player.notes || '—')}</span>
+                                </div>
+                            </div>
+                            <div class="pt-1">
+                                <span class="text-[11px] text-slate-400 block mb-1.5">سانس‌های تمرینی انتخاب‌شده:</span>
+                                <div class="space-y-1.5">
+                                    ${sessions.length ? sessions.map(s => `
+                                        <div class="text-xs bg-slate-950 border border-slate-800 px-3 py-2 rounded-xl text-slate-200 font-medium">
+                                            🏀 ${escapeHtml(s.title)}
+                                        </div>
+                                    `).join('') : '<div class="text-xs text-slate-500">سانسی انتخاب نشده است</div>'}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- بخش دوم: وضعیت مالی و سوابق واریز/بدهی -->
+                        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-black text-emerald-400">💳 خلاصه وضعیت مالی</h4>
+                                <div class="flex gap-2">
+                                    <button onclick="openPaymentModal('${player.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">+ ثبت واریز</button>
+                                    <button onclick="openDebtModal('${player.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-300 border border-rose-500/30 text-[11px] font-bold">+ ثبت بدهی</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2.5 text-center">
+                                <div class="bg-slate-950 p-2.5 rounded-xl">
+                                    <span class="text-[11px] text-slate-400 block">کل واریزی</span>
+                                    <span class="text-xs sm:text-sm font-black text-emerald-400 mt-0.5 block">${formatNumber(fin.totalPaid)}</span>
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-xl">
+                                    <span class="text-[11px] text-slate-400 block">بدهی فعلی</span>
+                                    <span class="text-xs sm:text-sm font-black ${fin.totalDebt > 0 ? 'text-rose-400' : 'text-slate-300'} mt-0.5 block">${formatNumber(fin.totalDebt)}</span>
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-xl">
+                                    <span class="text-[11px] text-slate-400 block">بستانکار</span>
+                                    <span class="text-xs sm:text-sm font-black text-sky-400 mt-0.5 block">${formatNumber(fin.creditBalance)}</span>
+                                </div>
+                            </div>
+
+                            ${fin.unpaidItems.length > 0 ? `
+                                <div class="bg-rose-950/30 border border-rose-500/30 rounded-xl p-3 space-y-1.5">
+                                    <div class="text-xs font-black text-rose-300">بازه بدهکاری: ${escapeHtml(fin.debtRangeText)}</div>
+                                    ${fin.unpaidItems.map(u => `
+                                        <div class="flex justify-between text-[11px] text-rose-200/90">
+                                            <span>• ${escapeHtml(u.title)}</span>
+                                            <span class="font-bold">${formatNumber(u.unpaidAmount)} تومان</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+
+                            ${fin.payments.length > 0 ? `
+                                <div class="space-y-1.5 pt-1">
+                                    <div class="text-[11px] font-bold text-slate-400">تاریخچه واریزی‌ها:</div>
+                                    ${fin.payments.map(pay => `
+                                        <div class="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-xl text-[11px] gap-2">
+                                            <div>
+                                                <span class="font-bold text-emerald-400">${formatNumber(pay.amount)} تومان</span>
+                                                <span class="text-slate-400 mr-1.5">(${escapeHtml(pay.method)} به ${escapeHtml(pay.receiver)})</span>
+                                                <div class="text-slate-500 text-[10px]">بابت ${escapeHtml(pay.month)} ${escapeHtml(pay.year)} • ${escapeHtml(pay.date)}</div>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                ${pay.receiptImage ? `<button onclick="openReceiptPreviewModal('${pay.id}')" class="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 font-bold">🖼️ فیش</button>` : ''}
+                                                <button onclick="deletePayment('${pay.id}', '${player.id}')" class="text-rose-400 hover:text-rose-300 px-2 py-1">حذف</button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2">
+                            <button onclick="deleteSinglePlayer('${player.id}')" class="text-xs font-bold text-rose-400 hover:underline">🗑️ حذف بازیکن</button>
+                            <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">بستن</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openPaymentModal(preselectedPlayerId = '') {
+            const clubPlayers = state.players.filter(p => p.clubId === state.selectedClub);
+            if (!clubPlayers.length) {
+                showToast('ابتدا حداقل یک بازیکن ثبت کنید', 'error');
+                return;
+            }
+            const defaultFee = getFeeForMonth(state.selectedClub, state.currentYear, state.currentMonth);
+
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <div class="bg-slate-950 border border-slate-800 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <h3 class="text-base font-black text-emerald-400">💳 ثبت واریز شهریه / تسویه</h3>
+                            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-900 text-slate-400 flex items-center justify-center">✕</button>
+                        </div>
+
+                        <form onsubmit="submitPaymentForm(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">انتخاب بازیکن *</label>
+                                <select id="pay_playerId" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white">
+                                    ${clubPlayers.map(p => `<option value="${p.id}" ${p.id === preselectedPlayerId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">بابت ماه</label>
+                                    <select id="pay_month" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-white">
+                                        ${PERSIAN_MONTHS.map(m => `<option value="${m}" ${m === state.currentMonth ? 'selected' : ''}>${m}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">سال</label>
+                                    <select id="pay_year" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-white">
+                                        ${PERSIAN_YEARS.map(y => `<option value="${y}" ${y === state.currentYear ? 'selected' : ''}>${y}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">مبلغ واریزی (تومان) *</label>
+                                <input type="text" id="pay_amount" inputmode="numeric" required value="${formatNumber(defaultFee)}" oninput="formatMoneyInput(this)"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-emerald-500/40 text-base font-black text-emerald-300 text-left" dir="ltr">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">روش پرداخت</label>
+                                    <select id="pay_method" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-white">
+                                        <option value="کارت‌به‌کارت">کارت‌به‌کارت</option>
+                                        <option value="نقدی">نقدی</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">دریافت‌کننده (مربی)</label>
+                                    <select id="pay_receiver" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-white">
+                                        ${state.coaches.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">تاریخ واریز</label>
+                                <input type="text" id="pay_date" value="${getTodayJalaliApprox()}"
+                                    class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">تصویر فیش واریزی (اختیاری)</label>
+                                <input type="file" id="pay_receipt" accept="image/*"
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 file:ml-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600/20 file:text-emerald-300 file:font-bold">
+                            </div>
+
+                            <div class="flex gap-2 pt-2">
+                                <button type="submit" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm">ثبت واریز</button>
+                                <button type="button" onclick="closeModal()" class="px-4 py-3 rounded-2xl bg-slate-900 text-slate-300 font-bold text-xs">انصراف</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function compressReceiptImage(file) {
+            return new Promise((resolve) => {
+                if (!file) {
+                    resolve('');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.onload = function () {
+                        const canvas = document.createElement('canvas');
+                        const maxW = 700;
+                        const scale = img.width > maxW ? maxW / img.width : 1;
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.72));
+                    };
+                    img.onerror = () => resolve('');
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => resolve('');
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function submitPaymentForm(event) {
+            event.preventDefault();
+            const playerId = document.getElementById('pay_playerId').value;
+            const month = document.getElementById('pay_month').value;
+            const year = document.getElementById('pay_year').value;
+            const amount = parseFormattedNumber(document.getElementById('pay_amount').value);
+            const method = document.getElementById('pay_method').value;
+            const receiver = document.getElementById('pay_receiver').value;
+            const date = toEnglishDigits(document.getElementById('pay_date').value.trim()) || getTodayJalaliApprox();
+            const receiptFile = document.getElementById('pay_receipt')?.files?.[0];
+
+            if (!playerId || amount <= 0) {
+                showToast('مبلغ واریزی را صحیح وارد کنید', 'error');
+                return;
+            }
+
+            const receiptImage = await compressReceiptImage(receiptFile);
+
+            state.payments.unshift({
+                id: generateId('pay'),
+                clubId: state.selectedClub,
+                playerId,
+                year,
+                month,
+                amount,
+                method,
+                receiver,
+                date,
+                receiptImage
+            });
+
+            saveState();
+            closeModal();
+            render();
+            showToast(`واریز ${formatNumber(amount)} تومان ثبت شد`, 'success');
+        }
+
+        function openReceiptPreviewModal(paymentId) {
+            const pay = state.payments.find(p => p.id === paymentId);
+            if (!pay || !pay.receiptImage) return;
+            const pl = state.players.find(p => p.id === pay.playerId);
+
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div class="bg-slate-950 border border-slate-800 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                            <div>
+                                <h3 class="text-sm font-black text-white">🖼️ تصویر فیش واریزی</h3>
+                                <p class="text-[11px] text-slate-400">${escapeHtml(pl?.name || '')} • ${formatNumber(pay.amount)} تومان (${escapeHtml(pay.date)})</p>
+                            </div>
+                            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-900 text-slate-400 flex items-center justify-center">✕</button>
+                        </div>
+                        <div class="rounded-2xl overflow-hidden border border-slate-800 bg-black flex items-center justify-center max-h-[65vh]">
+                            <img src="${pay.receiptImage}" alt="فیش واریزی" class="max-h-[65vh] w-auto object-contain">
+                        </div>
+                        <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">بستن</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function deletePayment(paymentId, reopenPlayerId = '') {
+            state.payments = state.payments.filter(p => p.id !== paymentId);
+            saveState();
+            render();
+            if (reopenPlayerId) {
+                openPlayerProfileModal(reopenPlayerId);
+            }
+            showToast('سند واریز حذف شد', 'info');
+        }
+
+        function openDebtModal(preselectedPlayerId = '') {
+            const clubPlayers = state.players.filter(p => p.clubId === state.selectedClub);
+            if (!clubPlayers.length) {
+                showToast('ابتدا حداقل یک بازیکن ثبت کنید', 'error');
+                return;
+            }
+
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <div class="bg-slate-950 border border-slate-800 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <h3 class="text-base font-black text-rose-400">📌 ثبت بدهی قبلی / متفرقه</h3>
+                            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-900 text-slate-400 flex items-center justify-center">✕</button>
+                        </div>
+
+                        <form onsubmit="submitDebtForm(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">انتخاب بازیکن *</label>
+                                <select id="debt_playerId" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white">
+                                    ${clubPlayers.map(p => `<option value="${p.id}" ${p.id === preselectedPlayerId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">بابت چه موردی؟ *</label>
+                                <input type="text" id="debt_title" required placeholder="مثلاً: مانده شهریه آبان، لباس تمرین، بیمه..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">مربوط به ماه</label>
+                                    <select id="debt_month" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-white">
+                                        ${PERSIAN_MONTHS.map(m => `<option value="${m}" ${m === state.currentMonth ? 'selected' : ''}>${m}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">سال</label>
+                                    <select id="debt_year" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-white">
+                                        ${PERSIAN_YEARS.map(y => `<option value="${y}" ${y === state.currentYear ? 'selected' : ''}>${y}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">مبلغ بدهی (تومان) *</label>
+                                <input type="text" id="debt_amount" inputmode="numeric" required placeholder="500,000" oninput="formatMoneyInput(this)"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-rose-500/40 text-base font-black text-rose-300 text-left" dir="ltr">
+                            </div>
+
+                            <div class="flex gap-2 pt-2">
+                                <button type="submit" class="flex-1 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm">ثبت بدهی</button>
+                                <button type="button" onclick="closeModal()" class="px-4 py-3 rounded-2xl bg-slate-900 text-slate-300 font-bold text-xs">انصراف</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitDebtForm(event) {
+            event.preventDefault();
+            const playerId = document.getElementById('debt_playerId').value;
+            const title = document.getElementById('debt_title').value.trim();
+            const month = document.getElementById('debt_month').value;
+            const year = document.getElementById('debt_year').value;
+            const amount = parseFormattedNumber(document.getElementById('debt_amount').value);
+
+            if (!playerId || !title || amount <= 0) {
+                showToast('اطلاعات بدهی را کامل وارد کنید', 'error');
+                return;
+            }
+
+            state.debts.unshift({
+                id: generateId('debt'),
+                clubId: state.selectedClub,
+                playerId,
+                title,
+                year,
+                month,
+                amount,
+                date: getTodayJalaliApprox()
+            });
+
+            saveState();
+            closeModal();
+            render();
+            showToast('بدهی در پرونده بازیکن ثبت شد', 'info');
+        }
+
+        function openFeeScheduleModal() {
+            const club = CLUBS[state.selectedClub];
+            const currentFee = getFeeForMonth(state.selectedClub, state.currentYear, state.currentMonth);
+            const clubSchedule = state.feeSchedules[state.selectedClub] || {};
+
+            const entries = Object.entries(clubSchedule).sort((a, b) => {
+                const [y1, m1] = a[0].split('-');
+                const [y2, m2] = b[0].split('-');
+                return getMonthSortIndex(y2, m2) - getMonthSortIndex(y1, m1);
+            });
+
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <div class="bg-slate-950 border border-slate-800 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <h3 class="text-base font-black text-amber-400">🏷️ تعرفه شهریه ماهانه (${escapeHtml(club.shortName)})</h3>
+                            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-900 text-slate-400 flex items-center justify-center">✕</button>
+                        </div>
+
+                        <form onsubmit="saveFeeScheduleForm(event)" class="space-y-3">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">ماه</label>
+                                    <select id="fee_month" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white">
+                                        ${PERSIAN_MONTHS.map(m => `<option value="${m}" ${m === state.currentMonth ? 'selected' : ''}>${m}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">سال</label>
+                                    <select id="fee_year" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white">
+                                        ${PERSIAN_YEARS.map(y => `<option value="${y}" ${y === state.currentYear ? 'selected' : ''}>${y}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">نرخ شهریه این ماه (تومان)</label>
+                                <input type="text" id="fee_amount" inputmode="numeric" required value="${formatNumber(currentFee)}" oninput="formatMoneyInput(this)"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-base font-black text-amber-300 text-left" dir="ltr">
+                            </div>
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-xs">ذخیره نرخ برای این ماه</button>
+                        </form>
+
+                        <div class="pt-3 border-t border-slate-800 space-y-2 max-h-44 overflow-y-auto">
+                            <div class="text-xs font-bold text-slate-400">نرخ‌های تعریف‌شده:</div>
+                            ${entries.length ? entries.map(([k, val]) => {
+                                const [y, m] = k.split('-');
+                                return `
+                                    <div class="flex justify-between items-center bg-slate-900 px-3 py-2 rounded-xl text-xs">
+                                        <span class="font-bold text-slate-200">${escapeHtml(m)} ${escapeHtml(y)}</span>
+                                        <span class="font-black text-amber-400">${formatNumber(val)} تومان</span>
+                                    </div>
+                                `;
+                            }).join('') : '<div class="text-xs text-slate-500">هنوز تعرفه اختصاصی ثبت نشده است.</div>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveFeeScheduleForm(event) {
+            event.preventDefault();
+            const month = document.getElementById('fee_month').value;
+            const year = document.getElementById('fee_year').value;
+            const amount = parseFormattedNumber(document.getElementById('fee_amount').value);
+            if (amount <= 0) {
+                showToast('مبلغ تعرفه را وارد کنید', 'error');
+                return;
+            }
+            if (!state.feeSchedules[state.selectedClub]) {
+                state.feeSchedules[state.selectedClub] = {};
+            }
+            state.feeSchedules[state.selectedClub][`${year}-${month}`] = amount;
+            saveState();
+            openFeeScheduleModal();
+            render();
+            showToast(`نرخ ${month} ${year} روی ${formatNumber(amount)} تومان تنظیم شد`, 'success');
+        }
+
+        function openCoachesModal() {
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <div class="bg-slate-950 border border-slate-800 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <h3 class="text-base font-black text-white">🧑‍🏫 مدیریت مربیان / دریافت‌کنندگان وجه</h3>
+                            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-900 text-slate-400 flex items-center justify-center">✕</button>
+                        </div>
+
+                        <form onsubmit="addCoachForm(event)" class="flex gap-2">
+                            <input type="text" id="new_coach_name" required placeholder="نام مربی جدید..."
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs">افزودن</button>
+                        </form>
+
+                        <div class="space-y-2 max-h-56 overflow-y-auto">
+                            ${state.coaches.map((c, idx) => `
+                                <div class="flex items-center justify-between bg-slate-900 px-3.5 py-2.5 rounded-xl text-xs">
+                                    <span class="font-bold text-slate-100">${escapeHtml(c)}</span>
+                                    ${state.coaches.length > 1 ? `
+                                        <button onclick="removeCoach(${idx})" class="text-rose-400 hover:text-rose-300 font-bold">حذف</button>
+                                    ` : '<span class="text-slate-500 text-[10px]">اصلی</span>'}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addCoachForm(event) {
+            event.preventDefault();
+            const input = document.getElementById('new_coach_name');
+            const name = input.value.trim();
+            if (!name) return;
+            if (!state.coaches.includes(name)) {
+                state.coaches.push(name);
+                saveState();
+                showToast('مربی جدید اضافه شد', 'success');
+            }
+            openCoachesModal();
+        }
+
+        function removeCoach(index) {
+            if (state.coaches.length <= 1) return;
+            state.coaches.splice(index, 1);
+            saveState();
+            openCoachesModal();
+            showToast('مربی از لیست حذف شد', 'info');
+        }
+
+        function openDebtorsPanelModal() {
+            const clubPlayers = state.players.filter(p => p.clubId === state.selectedClub);
+            const debtors = clubPlayers
+                .map(p => ({ player: p, fin: getPlayerFinancialSummary(p) }))
+                .filter(item => item.fin.totalDebt > 0)
+                .sort((a, b) => b.fin.totalDebt - a.fin.totalDebt);
+
+            const totalAllDebts = debtors.reduce((s, d) => s + d.fin.totalDebt, 0);
+
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <div class="bg-slate-950 border border-slate-800 w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <div>
+                                <h3 class="text-base font-black text-rose-400">📋 لیست جامع بدهکاران از قبل تا الان</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">مجموع کل بدهی معوقه: <span class="font-black text-rose-300">${formatNumber(totalAllDebts)} تومان</span></p>
+                            </div>
+                            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-900 text-slate-400 flex items-center justify-center">✕</button>
+                        </div>
+
+                        <div class="space-y-3">
+                            ${debtors.length ? debtors.map(({ player, fin }) => `
+                                <div class="bg-slate-900/90 border border-rose-500/25 rounded-2xl p-4 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div>
+                                            <button onclick="openPlayerProfileModal('${player.id}')" class="text-sm font-black text-white hover:text-orange-400 transition">
+                                                ${escapeHtml(player.name)}
+                                            </button>
+                                            <div class="text-xs font-bold text-amber-400 mt-0.5">
+                                                ⏳ بازه بدهکاری: ${escapeHtml(fin.debtRangeText)}
+                                            </div>
+                                        </div>
+                                        <div class="text-left flex flex-col items-end gap-1">
+                                            <div class="text-sm font-black text-rose-400">${formatNumber(fin.totalDebt)} ت</div>
+                                            <div class="flex items-center gap-1.5">
+                                                <button onclick="openParentSmsModal('${player.id}')" class="px-2.5 py-1 rounded-lg bg-sky-600/20 border border-sky-500/30 text-sky-300 text-[11px] font-bold">
+                                                    📩 پیامک ولی
+                                                </button>
+                                                <button onclick="openPaymentModal('${player.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">
+                                                    تسویه / واریز
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="pt-2 border-t border-slate-800/80 space-y-1">
+                                        ${fin.unpaidItems.map(u => `
+                                            <div class="flex justify-between text-[11px] text-slate-300">
+                                                <span>• ${escapeHtml(u.title)}</span>
+                                                <span class="text-rose-300 font-bold">${formatNumber(u.unpaidAmount)} تومان</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `).join('') : `
+                                <div class="text-center py-8 text-sm text-emerald-400 font-bold">
+                                    🎉 هیچ بازیکن بدهکاری در این باشگاه وجود ندارد!
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openParentSmsModal(preselectedPlayerId = '') {
+            const clubPlayers = state.players.filter(p => p.clubId === state.selectedClub);
+            const debtors = clubPlayers
+                .map(p => ({ player: p, fin: getPlayerFinancialSummary(p) }))
+                .filter(x => x.fin.totalDebt > 0);
+
+            if (!debtors.length) {
+                showToast('در حال حاضر هیچ بازیکن بدهکاری برای ارسال پیامک وجود ندارد', 'info');
+                return;
+            }
+
+            const activeItem = debtors.find(d => d.player.id === preselectedPlayerId) || debtors[0];
+            const smsText = buildParentDebtSmsText(activeItem.player, activeItem.fin);
+            const phoneClean = toEnglishDigits(activeItem.player.phone || '').replace(/[^0-9]/g, '');
+            const smsHref = phoneClean ? `sms:${phoneClean}?body=${encodeURIComponent(smsText)}` : '';
+
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <div class="bg-slate-950 border border-slate-800 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <h3 class="text-base font-black text-sky-400">📩 پنل پیامک اطلاع‌رسانی بدهی به اولیا</h3>
+                            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-900 text-slate-400 flex items-center justify-center">✕</button>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">انتخاب بازیکن بدهکار (${debtors.length} نفر)</label>
+                            <select onchange="openParentSmsModal(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white">
+                                ${debtors.map(d => `
+                                    <option value="${d.player.id}" ${d.player.id === activeItem.player.id ? 'selected' : ''}>
+                                        ${escapeHtml(d.player.name)} — بدهی: ${formatNumber(d.fin.totalDebt)} تومان
+                                    </option>
+                                `).join('')}
+                            </select>
+                        </div>
+
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between text-xs">
+                            <div>
+                                <span class="text-slate-400">شماره ولی:</span>
+                                <span class="font-bold text-white mr-1" dir="ltr">${escapeHtml(activeItem.player.phone || 'ثبت نشده')}</span>
+                            </div>
+                            <span class="font-black text-rose-400">${formatNumber(activeItem.fin.totalDebt)} تومان</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">متن آماده پیامک (قابل ویرایش قبل از ارسال):</label>
+                            <textarea id="parent_sms_textarea" rows="5" class="w-full p-3.5 rounded-2xl bg-slate-900 border border-sky-500/30 text-xs sm:text-sm text-slate-100 leading-relaxed focus:outline-none">${escapeHtml(smsText)}</textarea>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <button type="button" onclick="copyTextToClipboard(document.getElementById('parent_sms_textarea').value)"
+                                class="py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">
+                                📋 کپی متن پیامک
+                            </button>
+                            ${phoneClean ? `
+                                <a id="parent_sms_direct_link" href="${smsHref}"
+                                    onclick="this.href='sms:${phoneClean}?body='+encodeURIComponent(document.getElementById('parent_sms_textarea').value)"
+                                    class="py-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs text-center flex items-center justify-center">
+                                    📲 ارسال مستقیم پیامک (SMS)
+                                </a>
+                            ` : `
+                                <button type="button" onclick="openPlayerFormModal('${activeItem.player.id}')"
+                                    class="py-3 rounded-2xl bg-amber-600/20 border border-amber-500/30 text-amber-300 font-bold text-xs">
+                                    ➕ ثبت شماره ولی
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openCancelSessionModal(jalaliDate) {
+            const clubId = state.selectedClub;
+            const existing = getCancelRecord(clubId, jalaliDate);
+            const dayName = getPersianDayNameFromJalali(jalaliDate);
+            const sessions = getSessionsForDayName(clubId, dayName);
+
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <div class="bg-slate-950 border border-slate-800 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <div>
+                                <h3 class="text-base font-black text-rose-400">🚫 مدیریت تعطیلی / لغو تمرین</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(dayName)} • ${escapeHtml(jalaliDate)}</p>
+                            </div>
+                            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-900 text-slate-400 flex items-center justify-center">✕</button>
+                        </div>
+
+                        ${sessions.length ? `
+                            <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-1">
+                                <div class="text-[11px] text-slate-400">سانس‌های برنامه‌ریزی‌شده این روز:</div>
+                                ${sessions.map(s => `<div class="text-xs font-bold text-slate-200">• ${escapeHtml(s.title)}</div>`).join('')}
+                            </div>
+                        ` : ''}
+
+                        <form onsubmit="saveCancelSessionForm(event, '${jalaliDate}')" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1.5">علت تعطیلی / لغو جلسه *</label>
+                                <select id="cancel_reason" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white">
+                                    ${['تعطیلات رسمی تقویم', 'تعطیلی / نبود سالن', 'اعزام به مسابقه', 'تغییر برنامه / سایر موارد'].map(r => `
+                                        <option value="${r}" ${existing?.reason === r ? 'selected' : ''}>${r}</option>
+                                    `).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1.5">توضیح تکمیلی (اختیاری)</label>
+                                <input type="text" id="cancel_note" value="${escapeHtml(existing?.note || '')}" placeholder="مثلاً: سالن در اختیار هیئت است / جلسه جبرانی دارد..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-white">
+                            </div>
+
+                            <div class="flex gap-2 pt-2">
+                                <button type="submit" class="flex-1 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs">
+                                    ثبت لغو / تعطیلی این روز
+                                </button>
+                                ${existing ? `
+                                    <button type="button" onclick="removeCancelSession('${jalaliDate}')" class="px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+                                        برقراری مجدد
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveCancelSessionForm(event, jalaliDate) {
+            event.preventDefault();
+            const reason = document.getElementById('cancel_reason').value;
+            const note = document.getElementById('cancel_note').value.trim();
+            state.cancelledDates[`${state.selectedClub}_${jalaliDate}`] = { reason, note };
+            saveState();
+            closeModal();
+            render();
+            showToast(`تمرین تاریخ ${jalaliDate} به علت «${reason}» لغو ثبت شد`, 'info');
+        }
+
+        function removeCancelSession(jalaliDate) {
+            delete state.cancelledDates[`${state.selectedClub}_${jalaliDate}`];
+            saveState();
+            closeModal();
+            render();
+            showToast(`تمرین تاریخ ${jalaliDate} دوباره برقرار شد`, 'success');
+        }
+
+        function openArchivePlayersModal() {
+            const clubPlayers = state.players
+                .filter(p => p.clubId === state.selectedClub)
+                .sort((a, b) => (a.joinedDate || '9999').localeCompare(b.joinedDate || '9999'));
+
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <div class="bg-slate-950 border border-slate-800 w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <div>
+                                <h3 class="text-base font-black text-white">📜 فایل جامع و قدمت کل بازیکنان</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">مرتب‌شده بر اساس قدیمی‌ترین تاریخ عضویت و امتیازات</p>
+                            </div>
+                            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-900 text-slate-400 flex items-center justify-center">✕</button>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${clubPlayers.map((p, i) => {
+                                const fin = getPlayerFinancialSummary(p);
+                                const beh = getPlayerBehaviorScore(p);
+                                return `
+                                    <div onclick="openPlayerProfileModal('${p.id}')" class="bg-slate-900 hover:bg-slate-800/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition">
+                                        <div class="flex items-center gap-3">
+                                            <span class="w-8 h-8 rounded-xl bg-slate-950 text-xs font-black text-slate-400 flex items-center justify-center">${i + 1}</span>
+                                            <div>
+                                                <div class="text-sm font-black text-white">${escapeHtml(p.name)}</div>
+                                                <div class="text-[11px] text-slate-400 mt-0.5">
+                                                    عضویت: <span class="text-slate-200">${escapeHtml(p.joinedDate || '—')}</span> • کد ملی: ${escapeHtml(p.nationalCode || '—')}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="text-left">
+                                            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-[11px] font-bold block">🏆 ${formatNumber(beh.totalScore)} امتیاز</span>
+                                            <span class="text-[11px] font-bold mt-1 block ${fin.totalDebt > 0 ? 'text-rose-400' : 'text-emerald-400'}">
+                                                ${fin.totalDebt > 0 ? `بدهکار: ${formatNumber(fin.totalDebt)}` : 'تسویه'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openResetClubModal() {
+            const club = CLUBS[state.selectedClub];
+            document.getElementById('modal-root').innerHTML = `
+                <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div class="bg-slate-950 border border-rose-500/40 w-full max-w-sm rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center mx-auto text-2xl">⚠️</div>
+                        <h3 class="text-base font-black text-white">پاکسازی لیست ${escapeHtml(club.shortName)}؟</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            با این کار تمام بازیکنان و سوابق این باشگاه پاک می‌شوند تا از صفر استارت بزنید. پیشنهاد می‌شود ابتدا فایل پشتیبان بگیرید.
+                        </p>
+                        <button onclick="exportBackupJson()" class="w-full py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sky-400 font-bold text-xs">
+                            💾 ابتدا ذخیره فایل پشتیبان
+                        </button>
+                        <div class="flex gap-2 pt-1">
+                            <button onclick="confirmResetClubPlayers()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">پاکسازی کامل</button>
+                            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-slate-300 font-bold text-xs">انصراف</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function confirmResetClubPlayers() {
+            const cId = state.selectedClub;
+            state.players = state.players.filter(p => p.clubId !== cId);
+            state.payments = state.payments.filter(p => p.clubId !== cId);
+            state.debts = state.debts.filter(d => d.clubId !== cId);
+            state.attendance = state.attendance.filter(a => a.clubId !== cId);
+            saveState();
+            closeModal();
+            render();
+            showToast('لیست باشگاه پاکسازی شد و آماده شروع مجدد است', 'info');
+        }
+
+        /* =========================================================================
+           رندر صفحات اصلی (صفحه انتخاب باشگاه، داشبورد خلوت، بازیکنان، حضورغیاب، مالی)
+           ========================================================================= */
+        function renderClubSelectionScreen() {
+            const rushersCount = state.players.filter(p => p.clubId === 'rushers').length;
+            const javidCount = state.players.filter(p => p.clubId === 'javid').length;
+
+            return `
+                <div class="min-h-screen flex flex-col justify-between p-4 sm:p-8 max-w-4xl mx-auto w-full">
+                    <div class="pt-4 sm:pt-8 text-center space-y-3">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/25 text-orange-400 text-xs font-extrabold">
+                            🏀 سامانه هوشمند مدیریت آکادمی بسکتبال
+                        </div>
+                        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+                            راشرز و قهرمانان جاوید
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+                            مربی: <span class="text-orange-400 font-bold">مهیاد کاظمی</span>
+                        </p>
+                    </div>
+
+                    <!-- کارت انتخاب دو باشگاه -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 my-6">
+                        <!-- آکادمی بسکتبال راشرز -->
+                        <button type="button" onclick="selectClub('rushers')" class="group text-right bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-orange-500/60 rounded-3xl p-5 sm:p-6 transition-all duration-200 shadow-xl flex flex-col justify-between space-y-4">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-600 to-amber-500 flex items-center justify-center text-2xl shadow-lg shadow-orange-600/20">🏀</span>
+                                    <span class="px-3 py-1 rounded-xl bg-orange-500/15 text-orange-300 text-xs font-extrabold border border-orange-500/20">
+                                        ${formatNumber(rushersCount)} بازیکن
+                                    </span>
+                                </div>
+                                <div>
+                                    <h2 class="text-lg sm:text-xl font-black text-white group-hover:text-orange-300 transition">آکادمی بسکتبال راشرز</h2>
+                                    <p class="text-xs text-slate-400 mt-1">سالن امینی، امینی ابهر، ولیعصر و سانس مبتدی‌ها</p>
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-orange-400">
+                                <span>ورود به پنل راشرز</span>
+                                <span class="group-hover:-translate-x-1 transition">←</span>
+                            </div>
+                        </button>
+
+                        <!-- آکادمی قهرمانان جاوید (زنجان) -->
+                        <button type="button" onclick="selectClub('javid')" class="group text-right bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/60 rounded-3xl p-5 sm:p-6 transition-all duration-200 shadow-xl flex flex-col justify-between space-y-4">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 flex items-center justify-center text-2xl shadow-lg shadow-emerald-600/20">🏆</span>
+                                    <span class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-extrabold border border-emerald-500/20">
+                                        ${formatNumber(javidCount)} بازیکن
+                                    </span>
+                                </div>
+                                <div>
+                                    <h2 class="text-lg sm:text-xl font-black text-white group-hover:text-emerald-300 transition">آکادمی قهرمانان جاوید (زنجان)</h2>
+                                    <p class="text-xs text-slate-400 mt-1">دانشگاه آزاد سایت ما (یکشنبه، سه‌شنبه و پنجشنبه)</p>
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-emerald-400">
+                                <span>ورود به پنل قهرمانان جاوید</span>
+                                <span class="group-hover:-translate-x-1 transition">←</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- نوار پشتیبان‌گیری پایین صفحه -->
+                    <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-xs text-slate-400">پشتیبان‌گیری و انتقال اطلاعات:</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
+                                💾 ذخیره فایل
+                            </button>
+                            <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
+                                📂 بازیابی فایل
+                                <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDashboardTab(club, clubPlayers) {
+            const activePlayers = clubPlayers.filter(p => isPlayerActiveInMonth(p, state.currentYear, state.currentMonth));
+            const currentFee = getFeeForMonth(club.id, state.currentYear, state.currentMonth);
+
+            const monthPayments = state.payments.filter(
+                p => p.clubId === club.id && p.year === state.currentYear && p.month === state.currentMonth
+            );
+            const monthPaidTotal = monthPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
+            const totalDebtAll = clubPlayers.reduce((sum, p) => sum + getPlayerFinancialSummary(p).totalDebt, 0);
+            const alarmInfo = getUpcomingAlarmInfo(club.id);
+            const todaySessions = getTodaySessionsForClub(club.id);
+
+            return `
+                <div class="space-y-4">
+                    <!-- کارت آلارم و برنامه تمرین امروز -->
+                    <div class="bg-slate-900/90 border ${alarmInfo?.isSoon ? 'border-orange-500 alarm-pulse' : 'border-slate-800'} rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">⏰</span>
+                                <span class="text-xs font-black text-orange-400">یادآور هوشمند سانس‌های امروز</span>
+                            </div>
+                            ${todaySessions.length ? `
+                                <div class="text-xs text-slate-200 font-bold">
+                                    ${todaySessions.map(s => `<div>• ${escapeHtml(s.title)}</div>`).join('')}
+                                </div>
+                            ` : `
+                                <div class="text-xs text-slate-400">امروز سانس تمرینی ثبت‌شده‌ای برای این باشگاه نیست.</div>
+                            `}
+                        </div>
+                        <button onclick="requestNotificationPermissionAndTest()" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-300 text-xs font-bold shrink-0">
+                            🔔 تست و فعال‌سازی آلارم
+                        </button>
+                    </div>
+
+                    <!-- ۴ کارت آماری تمیز و خلوت -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                            <span class="text-[11px] text-slate-400 block">بازیکنان فعال ${state.currentMonth}</span>
+                            <span class="text-xl font-black text-white mt-1 block">${formatNumber(activePlayers.length)} <span class="text-xs font-normal text-slate-400">از ${formatNumber(clubPlayers.length)}</span></span>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                            <span class="text-[11px] text-slate-400 block">واریزی ${state.currentMonth}</span>
+                            <span class="text-lg sm:text-xl font-black text-emerald-400 mt-1 block">${formatNumber(monthPaidTotal)} <span class="text-[11px] font-normal">تومان</span></span>
+                        </div>
+                        <button onclick="openDebtorsPanelModal()" class="text-right bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-rose-500/40 rounded-2xl p-4 transition">
+                            <span class="text-[11px] text-slate-400 block">کل بدهی معوقه ↗</span>
+                            <span class="text-lg sm:text-xl font-black text-rose-400 mt-1 block">${formatNumber(totalDebtAll)} <span class="text-[11px] font-normal">تومان</span></span>
+                        </button>
+                        <button onclick="openFeeScheduleModal()" class="text-right bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-500/40 rounded-2xl p-4 transition">
+                            <span class="text-[11px] text-slate-400 block">تعرفه ${state.currentMonth} ✎</span>
+                            <span class="text-lg sm:text-xl font-black text-amber-400 mt-1 block">${formatNumber(currentFee)} <span class="text-[11px] font-normal">تومان</span></span>
+                        </button>
+                    </div>
+
+                    <!-- لیست جمع‌وجور سانس‌های این باشگاه -->
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-black text-slate-300">🗓️ سانس‌های تمرینی ${escapeHtml(club.shortName)}</h3>
+                            <button onclick="openCoachesModal()" class="text-[11px] font-bold text-orange-400 hover:underline">🧑‍🏫 مدیریت مربیان (${state.coaches.length})</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            ${club.sessions.map(s => {
+                                const count = activePlayers.filter(p => (p.sessionIds || []).includes(s.id)).length;
+                                return `
+                                    <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                                        <span class="text-xs text-slate-200 font-medium">${escapeHtml(s.title)}</span>
+                                        <span class="px-2 py-0.5 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300 shrink-0">${formatNumber(count)} نفر</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- نوار دسترسی سریع جمع‌وجور -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <button onclick="openPlayerFormModal()" class="py-3 px-3 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-black shadow-lg transition">
+                            ➕ بازیکن جدید
+                        </button>
+                        <button onclick="openPaymentModal()" class="py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-lg transition">
+                            💳 ثبت واریز
+                        </button>
+                        <button onclick="openParentSmsModal()" class="py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-sky-300 text-xs font-bold transition">
+                            📩 پیامک بدهی اولیا
+                        </button>
+                        <button onclick="openDebtorsPanelModal()" class="py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-rose-300 text-xs font-bold transition">
+                            📋 پنل بدهکاران
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPlayersTab(club, clubPlayers) {
+            const q = toEnglishDigits(state.playerSearch).toLowerCase().trim();
+            const filtered = clubPlayers.filter(p => {
+                const matchSearch = !q ||
+                    p.name.toLowerCase().includes(q) ||
+                    (p.nationalCode && p.nationalCode.includes(q)) ||
+                    (p.phone && p.phone.includes(q));
+                if (!matchSearch) return false;
+
+                const category = getPlayerAgeCategory(p.birthDate);
+                if (state.playerCategoryFilter !== 'all' && category !== state.playerCategoryFilter) {
+                    return false;
+                }
+
+                const isActive = isPlayerActiveInMonth(p, state.currentYear, state.currentMonth);
+                const fin = getPlayerFinancialSummary(p);
+                if (state.playerFilterStatus === 'active') return isActive;
+                if (state.playerFilterStatus === 'inactive') return !isActive;
+                if (state.playerFilterStatus === 'debtor') return fin.totalDebt > 0;
+                return true;
+            });
+
+            return `
+                <div class="space-y-4">
+                    <!-- نوار جستجو و دکمه‌های مدیریت بازیکنان -->
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" value="${escapeHtml(state.playerSearch)}" oninput="state.playerSearch = this.value; render();"
+                            placeholder="🔍 جستجوی نام، کد ملی یا موبایل..."
+                            class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-white focus:outline-none focus:border-orange-500">
+                        <div class="flex gap-2">
+                            <button onclick="openPlayerFormModal()" class="px-4 py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-black shrink-0">
+                                ➕ بازیکن جدید
+                            </button>
+                            <button onclick="activateAllPlayersForCurrentMonth()" class="px-3.5 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-emerald-300 text-xs font-bold shrink-0" title="تیک زدن همه برای ماه جاری">
+                                ✅ تیک همه (${state.currentMonth})
+                            </button>
+                            <button onclick="openResetClubModal()" class="px-3 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-rose-400 text-xs font-bold shrink-0" title="پاکسازی لیست">
+                                🔄 ریست
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- فیلتر وضعیت -->
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        ${[
+                            { id: 'all', label: `همه (${clubPlayers.length})` },
+                            { id: 'active', label: `فعال در ${state.currentMonth}` },
+                            { id: 'inactive', label: `غیرفعال در ${state.currentMonth}` },
+                            { id: 'debtor', label: 'بدهکاران' }
+                        ].map(f => `
+                            <button onclick="state.playerFilterStatus = '${f.id}'; render();"
+                                class="px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${state.playerFilterStatus === f.id ? 'bg-orange-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'}">
+                                ${f.label}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- فیلتر رده سنی بر اساس تاریخ تولد -->
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <span class="text-[11px] font-bold text-slate-400 shrink-0">رده سنی:</span>
+                        ${['all', 'نونهال', 'نوجوان', 'جوان', 'امید', 'ملی / بزرگسال'].map(cat => {
+                            const count = cat === 'all'
+                                ? clubPlayers.length
+                                : clubPlayers.filter(x => getPlayerAgeCategory(x.birthDate) === cat).length;
+                            return `
+                                <button onclick="state.playerCategoryFilter = '${cat}'; render();"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${state.playerCategoryFilter === cat ? 'bg-sky-600 text-white' : 'bg-slate-900 text-slate-300 border border-slate-800 hover:border-sky-500/40'}">
+                                    ${cat === 'all' ? 'همه رده‌ها' : cat} (${count})
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- کارت‌های بازیکنان -->
+                    <div class="space-y-2.5">
+                        ${filtered.length ? filtered.map(p => {
+                            const isActive = isPlayerActiveInMonth(p, state.currentYear, state.currentMonth);
+                            const fin = getPlayerFinancialSummary(p);
+                            const beh = getPlayerBehaviorScore(p);
+                            const sessions = getPlayerSessionTitles(p, club.id);
+                            const ageCat = getPlayerAgeCategory(p.birthDate);
+
+                            return `
+                                <div class="bg-slate-900/90 border ${isActive ? 'border-slate-800' : 'border-slate-800/50 opacity-75'} rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div class="flex items-start gap-3">
+                                        <!-- چک‌باکس فعال بودن در ماه جاری -->
+                                        <label class="mt-1 flex flex-col items-center gap-1 cursor-pointer" title="تیک حضور و شهریه در ${state.currentMonth}">
+                                            <input type="checkbox" ${isActive ? 'checked' : ''} onchange="togglePlayerMonthActive('${p.id}')"
+                                                class="w-5 h-5 accent-emerald-500 rounded cursor-pointer">
+                                            <span class="text-[9px] text-slate-400">${state.currentMonth}</span>
+                                        </label>
+
+                                        <div onclick="openPlayerProfileModal('${p.id}')" class="cursor-pointer space-y-1">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="text-sm sm:text-base font-black text-white hover:text-orange-400 transition">${escapeHtml(p.name)}</span>
+                                                ${p.jerseyNumber ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-[11px] font-bold text-slate-300">#${escapeHtml(p.jerseyNumber)}</span>` : ''}
+                                                ${ageCat !== 'ثبت نشده' ? `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 text-[11px] font-bold">${ageCat}</span>` : ''}
+                                                <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[11px] font-bold">🏆 ${formatNumber(beh.totalScore)} امتیاز</span>
+                                            </div>
+                                            <div class="text-[11px] text-slate-400">
+                                                ${sessions.map(s => escapeHtml(s.title)).join(' | ') || 'بدون سانس'}
+                                            </div>
+                                            ${fin.totalDebt > 0 ? `
+                                                <div class="text-[11px] font-bold text-rose-400">
+                                                    بدهکار: ${formatNumber(fin.totalDebt)} تومان (${escapeHtml(fin.debtRangeText)})
+                                                </div>
+                                            ` : `
+                                                <div class="text-[11px] font-bold text-emerald-400">وضعیت مالی: تسویه</div>
+                                            `}
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-1.5 self-end sm:self-center">
+                                        <button onclick="openPlayerFormModal('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">ویرایش</button>
+                                        <button onclick="openPlayerProfileModal('${p.id}')" class="px-3 py-1.5 rounded-xl bg-orange-600/20 hover:bg-orange-600/30 text-orange-300 border border-orange-500/30 text-xs font-bold">پروفایل</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('') : `
+                            <div class="text-center py-10 bg-slate-900/50 border border-slate-800 rounded-2xl text-xs text-slate-400">
+                                بازیکنی با این مشخصات یافت نشد.
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTopPlayersTab(club, clubPlayers) {
+            const ranked = clubPlayers
+                .map(p => ({
+                    player: p,
+                    beh: getPlayerBehaviorScore(p),
+                    fin: getPlayerFinancialSummary(p)
+                }))
+                .sort((a, b) => b.beh.totalScore - a.beh.totalScore);
+
+            return `
+                <div class="space-y-4">
+                    <div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-4 space-y-1">
+                        <h2 class="text-sm sm:text-base font-black text-amber-400">🏆 رده‌بندی بازیکنان برتر (امتیاز خودکار مالی و انضباطی)</h2>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            امتیازها به‌صورت کاملاً خودکار بر اساس خوش‌حسابی در پرداخت شهریه، حضور منظم در تمرین و نداشتن تاخیر یا غیبت محاسبه می‌شوند.
+                        </p>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${ranked.length ? ranked.map(({ player, beh, fin }, idx) => {
+                            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
+                            return `
+                                <div onclick="openPlayerProfileModal('${player.id}')" class="bg-slate-900/90 hover:bg-slate-800/90 border ${idx < 3 ? 'border-amber-500/40' : 'border-slate-800'} rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer transition">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-base font-black text-amber-400 shrink-0">
+                                            ${medal}
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-sm font-black text-white">${escapeHtml(player.name)}</span>
+                                                ${beh.isGoodBehavior ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">رفتار نمونه</span>' : ''}
+                                            </div>
+                                            <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-1">
+                                                <span>💳 پرداختی: ${fin.payments.length} سند</span>
+                                                <span>• ✅ حضور: ${beh.presentCount}</span>
+                                                <span>• ⏰ تاخیر: ${beh.lateCount}</span>
+                                                <span>• ❌ غیبت: ${beh.absentCount}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="text-left shrink-0">
+                                        <span class="text-base font-black text-amber-400 block">${formatNumber(beh.totalScore)}</span>
+                                        <span class="text-[10px] text-slate-400">امتیاز کل</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('') : `
+                            <div class="text-center py-10 bg-slate-900/50 border border-slate-800 rounded-2xl text-xs text-slate-400">
+                                هنوز بازیکنی در این باشگاه ثبت نشده است.
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAttendanceTab(club, clubPlayers) {
+            const activeInMonth = clubPlayers.filter(p => isPlayerActiveInMonth(p, state.currentYear, state.currentMonth));
+            const monthIdx = PERSIAN_MONTHS.indexOf(state.currentMonth);
+            const monthNumStr = String((monthIdx >= 0 ? monthIdx : 8) + 1).padStart(2, '0');
+            const daysInMonth = getJalaliMonthLength(state.currentYear, monthIdx >= 0 ? monthIdx : 8);
+
+            // ساخت شبکه‌ی تقویم ماهانه تطبیق‌داده‌شده با سانس‌های هفتگی باشگاه
+            const firstDayJalali = `${state.currentYear}/${monthNumStr}/01`;
+            const firstDayName = getPersianDayNameFromJalali(firstDayJalali);
+            const weekOrder = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+            const startOffset = Math.max(0, weekOrder.indexOf(firstDayName));
+
+            const calendarCells = [];
+            for (let i = 0; i < startOffset; i++) {
+                calendarCells.push('<div></div>');
+            }
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayStr = String(day).padStart(2, '0');
+                const fullDate = `${state.currentYear}/${monthNumStr}/${dayStr}`;
+                const dayFa = weekOrder[(startOffset + day - 1) % 7];
+                const daySessions = getSessionsForDayName(club.id, dayFa);
+                const hasPractice = daySessions.length > 0;
+                const cancelInfo = getCancelRecord(club.id, fullDate);
+                const isSelected = state.attendanceDate === fullDate;
+
+                let cellStyle = 'bg-slate-950/70 border-slate-800/80 text-slate-400';
+                if (cancelInfo) {
+                    cellStyle = 'bg-rose-950/50 border-rose-500/50 text-rose-300';
+                } else if (hasPractice) {
+                    cellStyle = 'bg-emerald-950/35 border-emerald-500/35 text-emerald-200';
+                }
+                if (isSelected) {
+                    cellStyle += ' ring-2 ring-orange-500';
+                }
+
+                calendarCells.push(`
+                    <button type="button" onclick="selectCalendarDate('${fullDate}')"
+                        class="p-1.5 sm:p-2 rounded-xl border text-center transition flex flex-col items-center justify-between min-h-[54px] ${cellStyle}">
+                        <span class="text-xs font-black">${day}</span>
+                        ${cancelInfo
+                            ? `<span class="text-[9px] font-bold text-rose-400 leading-tight">تعطیل</span>`
+                            : hasPractice
+                                ? `<span class="text-[9px] font-bold text-emerald-400 leading-tight">${daySessions.length} سانس</span>`
+                                : `<span class="text-[9px] text-slate-600">—</span>`
+                        }
+                    </button>
+                `);
+            }
+
+            const selectedDayFa = getPersianDayNameFromJalali(state.attendanceDate);
+            const selectedDaySessions = getSessionsForDayName(club.id, selectedDayFa);
+            const selectedCancel = getCancelRecord(club.id, state.attendanceDate);
+
+            const filteredBySession = activeInMonth.filter(p => {
+                if (state.attendanceSessionFilter === 'all') {
+                    // اگر روز انتخاب‌شده سانس مشخصی دارد و فیلتر روی «سانس‌های امروز» است
+                    return true;
+                }
+                return (p.sessionIds || []).includes(state.attendanceSessionFilter);
+            });
+
+            return `
+                <div class="space-y-4">
+                    <!-- تقویم یکپارچه ماهانه با سانس‌های هفتگی و تعطیلی‌ها -->
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-black text-white">📅 تقویم تمرینی ${escapeHtml(state.currentMonth)} ${escapeHtml(state.currentYear)}</h3>
+                                <p class="text-[11px] text-slate-400 mt-0.5">روزهای سبز دارای سانس هفتگی هستند • روی هر روز بزنید تا سانس یا تعطیلی ثبت شود</p>
+                            </div>
+                            <button onclick="openCancelSessionModal('${state.attendanceDate}')" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold">
+                                ${selectedCancel ? '✎ ویرایش وضعیت تعطیلی' : '🚫 اعلام تعطیلی / لغو این روز'}
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 pt-1">
+                            ${weekOrder.map(w => `<div>${w}</div>`).join('')}
+                        </div>
+                        <div class="grid grid-cols-7 gap-1.5">
+                            ${calendarCells.join('')}
+                        </div>
+
+                        <!-- نوار وضعیت روز انتخاب‌شده -->
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="text-xs">
+                                <span class="font-black text-orange-400">${escapeHtml(selectedDayFa || 'تاریخ')} ${escapeHtml(state.attendanceDate)}</span>
+                                ${selectedCancel
+                                    ? `<div class="text-rose-400 font-bold mt-1">🚫 این جلسه لغو شده است — علت: ${escapeHtml(selectedCancel.reason)} ${selectedCancel.note ? `(${escapeHtml(selectedCancel.note)})` : ''}</div>`
+                                    : selectedDaySessions.length
+                                        ? `<div class="text-emerald-300 font-medium mt-1">🏀 سانس‌های این روز: ${selectedDaySessions.map(s => escapeHtml(s.title)).join(' | ')}</div>`
+                                        : `<div class="text-slate-400 mt-1">در برنامه هفتگی، این روز سانس تمرینی ندارد.</div>`
+                                }
+                            </div>
+                            <select onchange="state.attendanceSessionFilter = this.value; render();"
+                                class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white shrink-0">
+                                <option value="all" ${state.attendanceSessionFilter === 'all' ? 'selected' : ''}>همه بازیکنان فعال ماه</option>
+                                ${club.sessions.map(s => `<option value="${s.id}" ${state.attendanceSessionFilter === s.id ? 'selected' : ''}>${escapeHtml(s.title)}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- لیست حضور و غیاب بازیکنان در تاریخ انتخاب‌شده -->
+                    <div class="space-y-2">
+                        ${selectedCancel ? `
+                            <div class="text-center py-6 bg-rose-950/20 border border-rose-500/30 rounded-2xl text-xs text-rose-300 space-y-2">
+                                <div class="font-black">جلسه تمرینی این تاریخ به علت «${escapeHtml(selectedCancel.reason)}» تعطیل ثبت شده است.</div>
+                                <button onclick="removeCancelSession('${state.attendanceDate}')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-emerald-300 font-bold">برقراری مجدد جلسه</button>
+                            </div>
+                        ` : filteredBySession.length ? filteredBySession.map(p => {
+                            const rec = state.attendance.find(
+                                a => a.clubId === club.id && a.playerId === p.id && a.date === state.attendanceDate
+                            );
+                            const st = rec?.status || '';
+
+                            return `
+                                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="text-sm font-black text-white">${escapeHtml(p.name)}</div>
+                                        <div class="text-[11px] text-slate-400">امتیاز رفتاری: ${formatNumber(getPlayerBehaviorScore(p).totalScore)}</div>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <button onclick="toggleAttendance('${p.id}', 'present')"
+                                            class="px-3 py-2 rounded-xl text-xs font-bold transition ${st === 'present' ? 'bg-emerald-600 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}">
+                                            حاضر
+                                        </button>
+                                        <button onclick="toggleAttendance('${p.id}', 'late')"
+                                            class="px-3 py-2 rounded-xl text-xs font-bold transition ${st === 'late' ? 'bg-amber-600 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}">
+                                            تاخیر
+                                        </button>
+                                        <button onclick="toggleAttendance('${p.id}', 'absent')"
+                                            class="px-3 py-2 rounded-xl text-xs font-bold transition ${st === 'absent' ? 'bg-rose-600 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}">
+                                            غایب
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('') : `
+                            <div class="text-center py-8 bg-slate-900/50 border border-slate-800 rounded-2xl text-xs text-slate-400">
+                                بازیکنی در این ماه/سانس فعال نیست. از تب بازیکنان تیک ماه جاری را فعال کنید.
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectCalendarDate(fullDate) {
+            state.attendanceDate = fullDate;
+            const dayFa = getPersianDayNameFromJalali(fullDate);
+            const sessions = getSessionsForDayName(state.selectedClub, dayFa);
+            if (sessions.length === 1) {
+                state.attendanceSessionFilter = sessions[0].id;
+            } else {
+                state.attendanceSessionFilter = 'all';
+            }
+            saveState();
+            render();
+        }
+
+        function renderFinanceTab(club, clubPlayers) {
+            const fromIdx = getMonthSortIndex(state.reportFromYear, state.reportFromMonth);
+            const toIdx = getMonthSortIndex(state.reportToYear, state.reportToMonth);
+            const minIdx = Math.min(fromIdx, toIdx);
+            const maxIdx = Math.max(fromIdx, toIdx);
+
+            // واریزی‌های بازه انتخاب‌شده
+            const rangePayments = state.payments.filter(p => {
+                if (p.clubId !== club.id) return false;
+                const idx = getMonthSortIndex(p.year, p.month);
+                return idx >= minIdx && idx <= maxIdx;
+            });
+            const rangePaidTotal = rangePayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
+            // تفکیک بدهکاران و تسویه‌شده‌ها در بازه انتخاب‌شده
+            const rangeDebtors = [];
+            const rangeCleared = [];
+            clubPlayers.forEach(player => {
+                const fin = getPlayerFinancialSummary(player);
+                const unpaidInRange = fin.unpaidItems.filter(u => u.sortIdx >= minIdx && u.sortIdx <= maxIdx);
+                const debtInRange = unpaidInRange.reduce((s, u) => s + u.unpaidAmount, 0);
+                if (debtInRange > 0) {
+                    rangeDebtors.push({ player, debtInRange, unpaidInRange, totalDebt: fin.totalDebt, rangeText: fin.debtRangeText });
+                } else {
+                    rangeCleared.push({ player, fin });
+                }
+            });
+
+            return `
+                <div class="space-y-4">
+                    <!-- مرکز عملیات متمرکز مالی -->
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                        <button onclick="openPaymentModal()" class="py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-lg">
+                            💳 ثبت واریز جدید
+                        </button>
+                        <button onclick="openDebtModal()" class="py-3 px-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-lg">
+                            📌 ثبت بدهی قبلی
+                        </button>
+                        <button onclick="openParentSmsModal()" class="py-3 px-3 rounded-2xl bg-slate-900 border border-sky-500/40 text-sky-300 text-xs font-bold">
+                            📩 پیامک به اولیا
+                        </button>
+                        <button onclick="openFeeScheduleModal()" class="py-3 px-3 rounded-2xl bg-slate-900 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                            🏷️ تعرفه ماه‌ها
+                        </button>
+                        <button onclick="openCoachesModal()" class="py-3 px-3 rounded-2xl bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold col-span-2 sm:col-span-1">
+                            🧑‍🏫 مربیان دریافت‌کننده
+                        </button>
+                    </div>
+
+                    <!-- گزارش چندماهه و چندساله با فیلتر بازه تاریخ -->
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-sm font-black text-white">📊 گزارش مالی بازه زمانی و سالانه</h3>
+                            <button onclick="openDebtorsPanelModal()" class="text-xs font-bold text-rose-400 hover:underline">مشاهده همه بدهکاران از قبل ↗</button>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">از ماه</label>
+                                <select onchange="state.reportFromMonth = this.value; render();" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-white">
+                                    ${PERSIAN_MONTHS.map(m => `<option value="${m}" ${m === state.reportFromMonth ? 'selected' : ''}>${m}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">از سال</label>
+                                <select onchange="state.reportFromYear = this.value; render();" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-white">
+                                    ${PERSIAN_YEARS.map(y => `<option value="${y}" ${y === state.reportFromYear ? 'selected' : ''}>${y}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">تا ماه</label>
+                                <select onchange="state.reportToMonth = this.value; render();" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-white">
+                                    ${PERSIAN_MONTHS.map(m => `<option value="${m}" ${m === state.reportToMonth ? 'selected' : ''}>${m}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">تا سال</label>
+                                <select onchange="state.reportToYear = this.value; render();" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-white">
+                                    ${PERSIAN_YEARS.map(y => `<option value="${y}" ${y === state.reportToYear ? 'selected' : ''}>${y}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- خلاصه اعداد بازه -->
+                        <div class="grid grid-cols-3 gap-2.5 text-center">
+                            <div class="bg-slate-950 p-3 rounded-xl border border-emerald-500/20">
+                                <span class="text-[11px] text-slate-400 block">جمع واریزی بازه</span>
+                                <span class="text-sm sm:text-base font-black text-emerald-400 mt-1 block">${formatNumber(rangePaidTotal)} ت</span>
+                            </div>
+                            <div class="bg-slate-950 p-3 rounded-xl border border-rose-500/20">
+                                <span class="text-[11px] text-slate-400 block">بدهکاران بازه</span>
+                                <span class="text-sm sm:text-base font-black text-rose-400 mt-1 block">${formatNumber(rangeDebtors.length)} نفر</span>
+                            </div>
+                            <div class="bg-slate-950 p-3 rounded-xl border border-sky-500/20">
+                                <span class="text-[11px] text-slate-400 block">تسویه‌شده در بازه</span>
+                                <span class="text-sm sm:text-base font-black text-sky-400 mt-1 block">${formatNumber(rangeCleared.length)} نفر</span>
+                            </div>
+                        </div>
+
+                        <!-- لیست بدهکاران در بازه -->
+                        <div class="space-y-2">
+                            <div class="text-xs font-black text-rose-400">🔴 بدهکاران در بازه انتخاب‌شده (${rangeDebtors.length} نفر):</div>
+                            ${rangeDebtors.length ? rangeDebtors.map(item => `
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                                    <div>
+                                        <button onclick="openPlayerProfileModal('${item.player.id}')" class="text-xs font-black text-white hover:text-orange-400">${escapeHtml(item.player.name)}</button>
+                                        <div class="text-[11px] text-amber-400 mt-0.5">${escapeHtml(item.rangeText)}</div>
+                                    </div>
+                                    <div class="text-left">
+                                        <span class="text-xs font-black text-rose-400 block">${formatNumber(item.debtInRange)} تومان</span>
+                                        <button onclick="openPaymentModal('${item.player.id}')" class="text-[10px] font-bold text-emerald-400 hover:underline">+ ثبت واریز</button>
+                                    </div>
+                                </div>
+                            `).join('') : '<div class="text-xs text-slate-500 bg-slate-950 p-3 rounded-xl">در این بازه بدهکاری وجود ندارد.</div>'}
+                        </div>
+
+                        <!-- لیست تسویه‌شده‌ها در بازه -->
+                        <div class="space-y-2">
+                            <div class="text-xs font-black text-emerald-400">🟢 افراد تسویه / بدون بدهی در این بازه (${rangeCleared.length} نفر):</div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${rangeCleared.length ? rangeCleared.map(item => `
+                                    <button onclick="openPlayerProfileModal('${item.player.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[11px] font-bold">
+                                        ${escapeHtml(item.player.name)}
+                                    </button>
+                                `).join('') : '<span class="text-xs text-slate-500">موردی نیست</span>'}
+                            </div>
+                        </div>
+
+                        <!-- ریز تراکنش‌های واریزی بازه -->
+                        <div class="space-y-2 pt-2 border-t border-slate-800">
+                            <div class="text-xs font-black text-slate-300">🧾 ریز واریزی‌های ثبت‌شده در بازه (${rangePayments.length} سند):</div>
+                            ${rangePayments.length ? rangePayments.map(pay => {
+                                const pl = clubPlayers.find(x => x.id === pay.playerId);
+                                return `
+                                    <div class="bg-slate-950 px-3 py-2.5 rounded-xl flex items-center justify-between text-xs gap-2">
+                                        <div>
+                                            <span class="font-bold text-white">${escapeHtml(pl?.name || 'بازیکن')}</span>
+                                            <span class="text-slate-400 text-[11px] mr-1">• ${escapeHtml(pay.month)} ${escapeHtml(pay.year)}</span>
+                                            <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(pay.method)} به <span class="text-orange-300">${escapeHtml(pay.receiver)}</span> (${escapeHtml(pay.date)})</div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            ${pay.receiptImage ? `<button onclick="openReceiptPreviewModal('${pay.id}')" class="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-[11px] font-bold">🖼️ فیش</button>` : ''}
+                                            <span class="font-black text-emerald-400">${formatNumber(pay.amount)} ت</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('') : '<div class="text-xs text-slate-500">تراکنشی در این بازه ثبت نشده است.</div>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            if (!app) return;
+
+            if (!state.selectedClub || !CLUBS[state.selectedClub]) {
+                app.innerHTML = renderClubSelectionScreen();
+                return;
+            }
+
+            const club = CLUBS[state.selectedClub];
+            const clubPlayers = state.players.filter(p => p.clubId === club.id);
+
+            let tabContent = '';
+            if (state.activeTab === 'dashboard') {
+                tabContent = renderDashboardTab(club, clubPlayers);
+            } else if (state.activeTab === 'players') {
+                tabContent = renderPlayersTab(club, clubPlayers);
+            } else if (state.activeTab === 'top') {
+                tabContent = renderTopPlayersTab(club, clubPlayers);
+            } else if (state.activeTab === 'attendance') {
+                tabContent = renderAttendanceTab(club, clubPlayers);
+            } else if (state.activeTab === 'finance') {
+                tabContent = renderFinanceTab(club, clubPlayers);
+            }
+
+            app.innerHTML = `
+                <!-- هدر بالا -->
+                <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-slate-800/80">
+                    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <button onclick="switchClubHome()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-300">
+                                ⇄ باشگاه‌ها
+                            </button>
+                            <div>
+                                <h1 class="text-sm sm:text-base font-black text-white leading-tight">${escapeHtml(club.name)}</h1>
+                                <span class="text-[10px] text-slate-400">مربی: مهیاد کاظمی</span>
+                            </div>
+                        </div>
+
+                        <!-- انتخاب ماه و سال فعال -->
+                        <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl p-1">
+                            <select onchange="changeCurrentPeriod(state.currentYear, this.value)" class="bg-transparent text-xs font-black text-orange-400 px-2 py-1 focus:outline-none">
+                                ${PERSIAN_MONTHS.map(m => `<option value="${m}" ${m === state.currentMonth ? 'selected' : ''} class="bg-slate-900 text-white">${m}</option>`).join('')}
+                            </select>
+                            <select onchange="changeCurrentPeriod(this.value, state.currentMonth)" class="bg-transparent text-xs font-black text-slate-200 px-2 py-1 focus:outline-none">
+                                ${PERSIAN_YEARS.map(y => `<option value="${y}" ${y === state.currentYear ? 'selected' : ''} class="bg-slate-900 text-white">${y}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- محتوای تب فعال -->
+                <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-4 pb-24">
+                    ${tabContent}
+                </main>
+
+                <!-- نوار ناوبری شیک پایین صفحه -->
+                <nav class="fixed bottom-0 inset-x-0 z-30 bg-zinc-950/95 backdrop-blur-lg border-t border-slate-800/90 pb-[env(safe-area-inset-bottom)]">
+                    <div class="max-w-2xl mx-auto grid grid-cols-5 gap-1 p-1.5">
+                        ${[
+                            { id: 'dashboard', icon: '🏠', label: 'داشبورد' },
+                            { id: 'players', icon: '🏀', label: 'بازیکنان' },
+                            { id: 'top', icon: '🏆', label: 'برترین‌ها' },
+                            { id: 'attendance', icon: '📋', label: 'حضورغیاب' },
+                            { id: 'finance', icon: '💳', label: 'امور مالی' }
+                        ].map(item => `
+                            <button onclick="setTab('${item.id}')"
+                                class="flex flex-col items-center justify-center py-2 rounded-2xl transition ${state.activeTab === item.id ? 'bg-orange-600/15 text-orange-400 font-black' : 'text-slate-400 hover:text-slate-200 font-medium'}">
+                                <span class="text-base">${item.icon}</span>
+                                <span class="text-[10px] sm:text-[11px] mt-0.5">${item.label}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </nav>
+            `;
+        }
+
+        /* =========================================================================
+           اجرای اولیه و بررسی دوره‌ای آلارم سانس‌ها
+           ========================================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            seedDemoPlayersIfEmpty();
+            render();
+            checkSessionAlarms();
+            setInterval(checkSessionAlarms, 60000);
+        });
+    </script>
+</body>
+</html>
